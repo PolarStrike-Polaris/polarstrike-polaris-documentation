@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-labelledby="t">
+  <title id="t">Polaris features that involve Atlas and Forecast (dark)</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#78a9ff"/></marker>
+  </defs>
+  <rect width="960" height="360" fill="#161616"/>
+  <g font-family="system-ui, sans-serif" font-size="15" fill="#f4f4f4">
+    <rect x="24" y="40" width="250" height="130" rx="6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+    <text x="40" y="70" font-weight="600">Atlas</text>
+    <text x="40" y="96" font-size="14">Detection Rule alerts</text>
+    <text x="40" y="118" font-size="14">GET /atlas/v1/alerts</text>
+    <text x="40" y="140" font-size="14">Telemetry in the Indexer</text>
+    <rect x="355" y="40" width="250" height="280" rx="6" fill="none" stroke="#78a9ff" stroke-width="2"/>
+    <text x="371" y="70" font-weight="600">Polaris</text>
+    <text x="371" y="100" font-size="14">SIEM connector kind atlas</text>
+    <text x="371" y="124" font-size="14">SIEM Alerts</text>
+    <text x="371" y="148" font-size="14">Investigation: siem_query</text>
+    <text x="371" y="170" font-size="14">runs StrikeQL on Atlas</text>
+    <text x="371" y="194" font-size="14">Open result in Discover</text>
+    <text x="371" y="240" font-size="14">Threat Intel (mode forecast)</text>
+    <text x="371" y="264" font-size="14">Indicators, Open Forecast</text>
+    <text x="371" y="288" font-size="14">sources</text>
+    <rect x="686" y="190" width="250" height="130" rx="6" fill="none" stroke="#f4f4f4" stroke-width="1.5"/>
+    <text x="702" y="220" font-weight="600">Forecast</text>
+    <text x="702" y="246" font-size="14">feeds, scoring, decay</text>
+    <text x="702" y="268" font-size="14">of threat indicators</text>
+    <line x1="274" y1="90" x2="351" y2="110" stroke="#78a9ff" stroke-width="2" marker-end="url(#a)"/>
+    <text x="270" y="200" font-size="14" fill="#78a9ff">triage status back</text>
+    <path d="M351 130 L300 130 L300 160 L278 160" fill="none" stroke="#78a9ff" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="686" y1="255" x2="609" y2="255" stroke="#78a9ff" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="351" y1="170" x2="278" y2="140" stroke="#78a9ff" stroke-width="2" marker-end="url(#a)"/>
+  </g>
+</svg>

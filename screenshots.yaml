@@ -1,0 +1,62 @@
+# Screenshots for the Polaris documentation space. Captured from the seeded stack by
+# scripts/docs/capture_docs_screenshots.py (each entry also produces the -dark.png twin).
+- file: polaris-overview-page.png
+  route: /console/polaris
+  wait_for: "text=Operating outcomes"
+  alt: "Polaris Overview with open alert intake, active investigations, awaiting review and connector coverage, followed by operating outcomes and the verdict composition"
+  caption: "The Overview with alerts arriving from the Atlas connector."
+- file: polaris-siem-alerts.png
+  route: /console/polaris/alerts
+  wait_for: "text=Poll connectors"
+  alt: "SIEM Alerts list with Atlas detection alerts, their source, severity, status and rule"
+  caption: "SIEM Alerts from the Atlas connector."
+- file: polaris-investigations.png
+  route: /console/polaris/investigations
+  wait_for: "role=heading[name='Investigations']"
+  alt: "Investigations list with status, verdict, confidence and the number of covered alerts"
+  caption: "Investigations opened for the Atlas alerts."
+- file: polaris-review-queue.png
+  route: /console/polaris/review
+  wait_for: "role=heading[name='Review Queue']"
+  alt: "Review Queue listing investigations awaiting review with their age, AI verdict, confidence and alert count"
+  caption: "Investigations awaiting an analyst decision."
+- file: polaris-indicators.png
+  route: /console/polaris/indicators
+  wait_for: "text=Confirmed signal ledger"
+  alt: "Confirmed Indicators ledger with kind, indicator, maximum severity, confirming investigations, open matches and last seen"
+  caption: "The Confirmed signal ledger."
+- file: polaris-entities.png
+  route: /console/polaris/entities
+  wait_for: "role=heading[name='Entities']"
+  alt: "Entities index listing users, hosts and IP addresses named by alerts, with alert counts, open alerts and maximum severity"
+  caption: "Entities extracted from the connected alerts."
+- file: polaris-threat-intel.png
+  route: /console/polaris/intel
+  wait_for: "role=heading[name='Threat Intel']"
+  alt: "Threat Intel list of indicators with type, value, severity, confidence, source, status and expiry"
+  caption: "Threat Intel indicators that investigations check."
+- file: polaris-attack-coverage.png
+  route: /console/polaris/mitre
+  wait_for: "role=heading[name='ATT&CK Coverage']"
+  alt: "ATT&CK Coverage table with techniques, confirmed counts, alert counts, maximum severity and last seen"
+  caption: "Techniques mapped on the Atlas alerts."
+- file: polaris-siem-connectors.png
+  route: /console/polaris/connectors
+  wait_for: "text=Your connectors"
+  alt: "SIEM Connectors list with the Atlas connector, its kind, state, health and alerts fetched"
+  caption: "The Atlas connector configured on the local stack."
+- file: polaris-marketplace.png
+  route: /console/polaris/connectors/marketplace
+  wait_for: "text=Build custom"
+  alt: "Marketplace with native, built-in and custom SIEM connector cards"
+  caption: "Connector kinds available in the Marketplace."
+- file: polaris-investigation-fabric.png
+  route: /console/polaris/infrastructure/nodes
+  wait_for: "role=heading[name='Investigation Fabric']"
+  alt: "Investigation Fabric page with the local execution control for the Control Plane server"
+  caption: "The Investigation Fabric with local execution on the Control Plane."
+- file: polaris-settings.png
+  route: /console/polaris/settings
+  wait_for: "text=AI SOC Configuration"
+  alt: "AI SOC Configuration page with the AI provider, disposition, threat intelligence, compute, retention, prompt context and environment facts sections"
+  caption: "AI SOC Configuration."
