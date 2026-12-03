@@ -1,5 +1,5 @@
 ---
-description: "Check the license, permissions, AI provider, SIEM connector and optional executor Nodes Polaris needs before your first investigation."
+description: "Check the license, permissions, model pool, SIEM connector and optional executor Nodes Polaris needs before your first investigation."
 tags: [Polaris, Prerequisites]
 publishedAt: "2026-11-20"
 updatedAt: "2026-11-20"
@@ -26,9 +26,9 @@ Polaris investigates alerts it pulls from a SIEM. Configure at least one SIEM co
 
 Connector credentials are secret references (`secret:<name>`), never raw tokens. Store the token in Secrets first, see [Secrets](/docs/platform).
 
-## An AI provider
+## A model pool
 
-The reasoning loop calls an OpenAI-compatible `/chat/completions` endpoint. The default is provider `ollama` at `http://127.0.0.1:11434/v1` with model `qwen3:8b`. An assigned Smart LLM pool takes precedence over these settings. See [Configure the AI provider](settings/configure-the-ai-provider.md) and [LLM pools](/docs/platform).
+Polaris investigates with a Smart LLM pool assigned to it. See [Choose the model Polaris uses](settings/configure-the-ai-provider.md) and [Smart LLM Pools](/docs/platform).
 
 ## Where investigations run
 

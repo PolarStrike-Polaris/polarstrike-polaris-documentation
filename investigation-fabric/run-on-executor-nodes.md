@@ -47,6 +47,6 @@ The executor Node's **AI compute** panel shows **Active leases** and lists the i
 
 ## Next steps
 
-- [Configure the AI provider](../settings/configure-the-ai-provider.md)
+- [Choose the model Polaris uses](../settings/configure-the-ai-provider.md)
 - [Investigations](../investigations/README.md)
 - [Investigation Fabric](README.md)

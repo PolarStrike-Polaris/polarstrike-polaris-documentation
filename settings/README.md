@@ -2,42 +2,38 @@
 description: "Understand the Polaris settings: AI provider, disposition thresholds, threat intelligence mode, compute placement, retention, prompt context and environment facts."
 tags: [Polaris, Settings]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-01"
 ---
 
 # Settings
 
 Polaris settings decide which model investigates, how confident it must be before it acts on its own, who manages threat intel, where the reasoning loop runs, and how long alerts and investigations are kept. Changes apply to the next investigation run.
 
-In the Polaris navigation, select **Settings** > **Settings** (`/console/polaris/settings`). The page title is **AI SOC Configuration**.
+In the Polaris navigation, open the **Settings** group, then **Settings** (`/console/polaris/settings`). The page title is **Polaris Settings**. Every section is on one page, and each is saved on its own.
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-settings-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-settings.png" alt="AI SOC Configuration page with the AI provider, disposition, threat intelligence, compute, retention, prompt context and environment facts sections"></picture><figcaption><p>AI SOC Configuration.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/polaris-settings-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-settings.png" alt="Polaris Settings page with the AI provider, disposition, threat intelligence, compute, retention, prompt context and environment facts sections"></picture><figcaption><p>Polaris Settings.</p></figcaption></figure>
 
 ## Sections and defaults
 
 | Section | Setting | Default |
 | --- | --- | --- |
-| **AI provider** | **Provider** | `ollama` |
-| | **Base URL (OpenAI-compatible)** | `http://127.0.0.1:11434/v1` |
-| | **Model** | `qwen3:8b` |
-| | API key (secret reference) | none |
-| | **Temperature** | 0.1 |
-| | **Max output tokens** | 0 (provider default) |
-| | **Max tool calls per investigation** | 50 (1 to 1,000) |
-| **Disposition** | **Auto-close benign verdicts** | Off |
-| | **Auto-close confidence ≥** | 0.95 |
-| | **Auto-escalate true-positive confidence ≥** | 0.85 |
-| | **Execution order** | **Severity first, then oldest (default)** |
-| | **Concurrent investigations** | 4 (1 to 16) |
-| **Threat intelligence** | **Mode** | **Auto (Forecast when present, local otherwise)** |
-| **Compute** | **Mode** | **Control plane (default)** |
-| **Retention & polling** | **Alert retention (days)** | 90 |
-| | **Investigation retention (days)** | 365 |
-| | **Default poll interval (s)** | 60 |
-| **Prompt context** | Trusted site guidance appended to the analyst prompt, with **History** and **Restore** | empty |
+| **Model** | The assigned Smart LLM pool and role | none |
+| **Investigation budget** | **Searches per investigation** | 50 (1 to 1,000) |
+| | **Bytes of each result it reads** | 16,384 (2,000 to 131,072) |
+| **Disposition** | **Close benign verdicts automatically** | Off |
+| | **Confidence to close** | 0.95 |
+| | **Confidence to escalate** | 0.85 |
+| | **Order** | **Severity, then oldest** |
+| | **At once** | 4 (1 to 16) |
+| **Threat intelligence** | **Managed by** | **Automatic: Forecast when it is there** |
+| **Compute** | **Runs on** | **The Control Plane** |
+| **Retention and polling** | **Alerts (days)** | 90 |
+| | **Investigations (days)** | 365 |
+| | **Every (seconds)** | 60 |
+| **Site context** | Trusted site guidance appended to the analyst prompt, with its earlier versions | empty |
 | **Environment facts** | Trusted local norms the analyst can recall | none |
 
-An assigned Smart LLM pool, managed in Management, takes precedence over the **AI provider** endpoint settings. Select **Manage Smart LLM pools** to open it.
+The model comes from the assigned Smart LLM pool. Its endpoints, keys and limits are set in **Infrastructure** > **Smart LLM Pools**.
 
 ## Permissions
 

@@ -14,7 +14,7 @@ This quickstart connects Polaris to Atlas on the same Control Plane, pulls the a
 - Licenses that include Polaris and Atlas: [Licensing](/docs/platform).
 - Atlas Detection Rules that raise alerts, for example from the Windows pack: [Atlas](/docs/atlas).
 - `polaris_connectors:manage`, `polaris_alerts:read`, `polaris_investigations:read` and `polaris_reviews:manage`: [Permissions](reference/permissions.md).
-- A reachable model endpoint: [Configure the AI provider](settings/configure-the-ai-provider.md).
+- A reachable model endpoint: [Choose the model Polaris uses](settings/configure-the-ai-provider.md).
 - Permission to create API keys and secrets: [API keys and Secrets](/docs/platform).
 
 ## Create the credential
@@ -66,7 +66,7 @@ The investigation moves to **Concluded**. Polaris writes the triage status back 
 | `CONNECTOR_URL_PRIVATE_BLOCKED` | The base URL is a private or loopback address and **Allow private-network target** is off. | Turn it on for a trusted on-network Control Plane. |
 | `CONNECTOR_CREDENTIALS_MUST_BE_REFERENCE` | **Credentials** holds a raw key instead of `secret:<name>`. | Store the key in Secrets and enter its reference. |
 | **Connection failed** | The Control Plane refused the key or is unreachable from itself on that URL. | Check the preset and the base URL. |
-| Investigations stay **Queued** | No component runs investigations, or the model endpoint is unreachable. | Check [Investigation Fabric](investigation-fabric/README.md) and [Configure the AI provider](settings/configure-the-ai-provider.md). |
+| Investigations stay **Queued** | No component runs investigations, or the model endpoint is unreachable. | Check [Investigation Fabric](investigation-fabric/README.md) and [Choose the model Polaris uses](settings/configure-the-ai-provider.md). |
 
 ## Next steps
 

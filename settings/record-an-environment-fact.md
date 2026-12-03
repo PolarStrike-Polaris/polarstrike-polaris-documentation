@@ -16,7 +16,7 @@ Environment facts are trusted statements about your environment that the analyst
 
 ## Add a fact
 
-1. In the Polaris navigation, select **Settings** > **Settings**, then **Environment facts**.
+1. In the Polaris navigation, open the **Settings** group, then **Settings**, and go to **Environment facts**.
 2. Type the fact in **New environment fact**, stated as a verifiable norm. For example: "Hosts prefixed WIN-DEPLOY are the CI build pool."
 3. Select **Add fact**. The Console shows **Fact recorded: the analyst can recall it from the next run**.
 

@@ -12,7 +12,7 @@ updatedAt: "2026-11-20"
 ## Before you begin
 
 - `polaris_investigations:read`: [Permissions](../reference/permissions.md).
-- A Polaris AI provider that the Control Plane can reach directly. An `executor` provider cannot answer interactive questions: [Configure the AI provider](../settings/configure-the-ai-provider.md).
+- A Polaris AI provider that the Control Plane can reach directly. An `executor` provider cannot answer interactive questions: [Choose the model Polaris uses](../settings/configure-the-ai-provider.md).
 
 ## Ask a question
 
@@ -38,4 +38,4 @@ The answer cites what the investigation recorded. If it cannot answer from the r
 
 - [Read an investigation](read-an-investigation.md)
 - [Review an AI verdict](../review-queue/review-a-verdict.md)
-- [Configure the AI provider](../settings/configure-the-ai-provider.md)
+- [Choose the model Polaris uses](../settings/configure-the-ai-provider.md)

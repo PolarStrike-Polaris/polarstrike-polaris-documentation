@@ -11,7 +11,7 @@ Polaris is the AI SOC of PolarStrike. It pulls alerts from your SIEM through SIE
 
 ## Start here
 
-1. [Before you begin](before-you-begin.md): the license, permissions, AI provider and connectors Polaris needs.
+1. [Before you begin](before-you-begin.md): the license, permissions, model pool and connectors Polaris needs.
 2. [Quickstart](quickstart.md): connect Atlas, let Polaris investigate its alerts, and review a verdict.
 3. [Investigations](investigations/README.md): how an investigation works, stage by stage.
 4. [Review Queue](review-queue/README.md): the human decision on each AI conclusion.
@@ -23,7 +23,7 @@ Polaris is the AI SOC of PolarStrike. It pulls alerts from your SIEM through SIE
 | --- | --- |
 | A license that includes Polaris (product key `polaris`) | [Licensing](/docs/platform) |
 | At least one SIEM connector, for example to Atlas | [Connect Atlas to Polaris](siem-connectors/connect-atlas.md) |
-| An OpenAI-compatible model endpoint or a Smart LLM pool | [Configure the AI provider](settings/configure-the-ai-provider.md) |
+| An OpenAI-compatible model endpoint or a Smart LLM pool | [Choose the model Polaris uses](settings/configure-the-ai-provider.md) |
 | Polaris permissions such as `polaris_alerts:read` | [Permissions](reference/permissions.md) |
 | Optional: Nodes with the `executor` role | [Investigation Fabric](investigation-fabric/README.md) |
 
@@ -52,7 +52,7 @@ Polaris is the AI SOC of PolarStrike. It pulls alerts from your SIEM through SIE
 | Connect | [SIEM Connectors](siem-connectors/README.md) | Configure, test and poll alert sources. |
 | Connect | [Marketplace](marketplace/README.md) | Choose a connector kind or build a custom one. |
 | Infrastructure | [Investigation Fabric](investigation-fabric/README.md) | Decide where investigations run. |
-| Settings | [Settings](settings/README.md) | Configure the AI provider, disposition, intel mode and retention. |
+| Settings | [Settings](settings/README.md) | Choose the model, set the disposition, intel mode and retention. |
 
 ## Related
 

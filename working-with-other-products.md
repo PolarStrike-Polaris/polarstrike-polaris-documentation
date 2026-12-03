@@ -41,7 +41,7 @@ See [Read an investigation](investigations/read-an-investigation.md) and [Strike
 
 **Steps**:
 
-1. Select **Settings** > **Settings**, open **Threat intelligence** and choose **Forecast-managed (feeds, scoring, decay)** or keep **Auto**.
+1. Open **Settings**, go to **Threat intelligence** and choose **Forecast: feeds, scoring and decay** or keep **Automatic**.
 2. Select **Save changes**.
 3. Manage indicators and sources in Forecast, see [Forecast](/docs/forecast).
 
