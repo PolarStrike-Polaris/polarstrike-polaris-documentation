@@ -1,76 +1,65 @@
 ---
-description: "Connect Atlas to Polaris, let Polaris investigate the Atlas Detection Rule alerts, and approve the first AI verdict."
+description: "Connect Atlas to Polaris, watch Polaris investigate the alerts of your Atlas Detection Rules, and decide on your first AI verdict."
 tags: [Polaris, Quickstart, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Quickstart
 
-This quickstart connects Polaris to Atlas on the same Control Plane, pulls the alerts that Atlas Detection Rules raised, and walks one investigation from the alert to your review decision. It uses the Atlas connector because Atlas runs on the same platform; the steps for an external SIEM differ only in the connector form.
+This quickstart connects Polaris to Atlas on the same Control Plane, brings in the alerts your Atlas Detection Rules raised, and follows one investigation from the alert to your decision. The steps for another SIEM differ only in the connector. Allow about fifteen minutes.
 
 ## Before you begin
 
-- Licenses that include Polaris and Atlas: [Licensing](/docs/platform).
-- Atlas Detection Rules that raise alerts, for example from the Windows pack: [Atlas](/docs/atlas).
-- `polaris_connectors:manage`, `polaris_alerts:read`, `polaris_investigations:read` and `polaris_reviews:manage`: [Permissions](reference/permissions.md).
-- A reachable model endpoint: [Choose the model Polaris uses](settings/configure-the-ai-provider.md).
-- Permission to create API keys and secrets: [API keys and Secrets](/docs/platform).
+- Licenses that include Polaris and Atlas, and Atlas Detection Rules that raise alerts.
+- A Smart LLM pool assigned to Polaris. See [Choose the model Polaris uses](settings/configure-the-ai-provider.md).
+- `polaris_connectors:manage`, `polaris_alerts:read`, `polaris_investigations:read` and `polaris_reviews:manage`, and the right to create API keys and secrets. See [Permissions](reference/permissions.md).
 
-## Create the credential
+## 1. Create the API key
 
-1. Mint an API key with the **Polaris Atlas connector** preset in Management, Identity & Access, API Keys. The preset grants only `internal:alerts:read` and `internal:alerts:write`. See [API keys](/docs/platform).
-2. Store the key as a secret, for example named `polaris-atlas`. Its reference is `secret:polaris-atlas`. See [Secrets](/docs/platform).
+1. Create an API key with the **Polaris Atlas connector key** preset. See [Create an API key](/docs/platform/identity/create-an-api-key.md).
+2. Store the key as a secret, for example named polaris-atlas. See [Store and rotate secrets](/docs/platform/administration/manage-secrets.md).
 
-## Connect Atlas
+## 2. Connect Atlas
 
-1. In the Polaris navigation, select **Connect** > **Marketplace**.
+1. Choose **Connect** in the bar under the top bar, then **Marketplace**.
 2. Select **PolarStrike Atlas**, then **Connect**.
-3. Fill in the form:
+3. Keep the **Name** and the **Base URL** that the sheet fills in, and choose your secret under **Credentials**.
+4. Keep **Initial backfill** on **Last 24 hours** and **Allow private-network target** ticked.
+5. Select **Connect**. The message **Connector saved** confirms it.
 
-| Field | Value |
-| --- | --- |
-| **Name** | `Atlas detections` |
-| **Base URL** | The Control Plane URL, for example `http://127.0.0.1:8090` on a single-host installation |
-| **Credentials** | `secret:polaris-atlas` |
-| **Poll interval (seconds)** | `60` |
-| **Initial backfill** | **Last 24 hours** |
-| **Allow private-network target** | On, because the Control Plane is on a loopback or private address |
+The full form is described in [Connect Atlas to Polaris](siem-connectors/connect-atlas.md#fill-in-the-connection).
 
-4. Select **Connect**. The Console shows **Connector saved**.
-5. In **SIEM Connectors**, open the connector and select **Test connection**, then **Poll now**.
+## 3. Check that alerts arrive
 
-{% hint style="success" %}
-**Test connection** reports **Connection OK** and **Poll history** shows a poll with **New alerts** greater than zero.
-{% endhint %}
+1. On **SIEM Connectors**, select the connector, then **More actions**, **Test connection**. A message confirms that Atlas answered.
+2. Select **More actions**, **Poll now**. A message says how many alerts came in.
+3. Choose **Operations**, then **SIEM Alerts**. The Atlas alerts are listed with **Atlas** as their source.
 
-## Watch the alerts and investigations
+## 4. Follow an investigation
 
-1. Select **Operations** > **SIEM Alerts**. Atlas alerts appear with their Atlas rule, for example **Brute force against a single account** (Atlas severity `high`, normalized to 80) or **Successful logon after repeated failures** (`critical`, 95).
-2. Select **Operations** > **Investigations**. Triage opened one investigation per alert; each moves from **Queued** to **Running**.
-3. Open an investigation. The **Reasoning timeline** shows each evidence step. A `siem_query` step shows the StrikeQL query it ran against Atlas Telemetry, with **Open result in Discover**.
+1. Choose **Investigations**. Polaris opened one investigation for each alert; they move from **Queued** to **Running**, then to a verdict.
+2. Open one. Read **Verdict & summary**, then follow the **Reasoning timeline**: each search the AI analyst ran against Atlas Telemetry shows its query and how many events matched. See [Read an investigation](investigations/read-an-investigation.md).
 
-## Review the verdict
+## 5. Decide on the verdict
 
-1. Select **Operations** > **Review Queue**. Investigations that concluded with a verdict below the auto-escalation confidence wait here as **Awaiting review**.
-2. Open one, read **Verdict & summary** and the evidence, then select **Approve conclusion**.
+1. Choose **Review Queue**. Investigations whose verdict Polaris may not act on alone wait here.
+2. Open one, read what it found, then select **Approve conclusion**, or **Override verdict** if you disagree. See [Review an AI verdict](review-queue/review-a-verdict.md).
 
-{% hint style="success" %}
-The investigation moves to **Concluded**. Polaris writes the triage status back to the Atlas alert: `closed` for a closed alert, `acknowledged` for an escalated one.
-{% endhint %}
+The verdict becomes final, the alert's status follows it, and Polaris writes the new status back to the Atlas alert.
 
-## Troubleshooting
+## If something goes wrong
 
-| Code or symptom | Meaning | What to do |
+| You see | Why | What to do |
 | --- | --- | --- |
-| `CONNECTOR_URL_PRIVATE_BLOCKED` | The base URL is a private or loopback address and **Allow private-network target** is off. | Turn it on for a trusted on-network Control Plane. |
-| `CONNECTOR_CREDENTIALS_MUST_BE_REFERENCE` | **Credentials** holds a raw key instead of `secret:<name>`. | Store the key in Secrets and enter its reference. |
-| **Connection failed** | The Control Plane refused the key or is unreachable from itself on that URL. | Check the preset and the base URL. |
-| Investigations stay **Queued** | No component runs investigations, or the model endpoint is unreachable. | Check [Investigation Fabric](investigation-fabric/README.md) and [Choose the model Polaris uses](settings/configure-the-ai-provider.md). |
+| A message that the address is private | **Allow private-network target** is not ticked. | Tick it and select **Connect** again. |
+| **Connection failed** after **Test connection** | The key is missing the preset's permissions, or the address cannot be reached. | Check the key and the **Base URL**. |
+| No alert arrives | Atlas has raised no alert in the backfill window. | Check that your Detection Rules raise alerts in Atlas, or choose a longer **Initial backfill**. |
+| Investigations stay **Queued** | Nothing runs investigations. | Check the [Investigation Fabric](investigation-fabric/README.md). |
+| Every investigation waits with **No AI verdict** | The model does not answer. | Check the model in [Choose the model Polaris uses](settings/configure-the-ai-provider.md#check-the-model). |
 
 ## Next steps
 
 - [Review an AI verdict](review-queue/review-a-verdict.md)
-- [Read an investigation](investigations/read-an-investigation.md)
 - [Triage an alert](siem-alerts/triage-an-alert.md)
-- [Working with other products](working-with-other-products.md)
+- [Set what Polaris decides on its own](settings/configure-the-ai-provider.md#set-what-polaris-decides-on-its-own)

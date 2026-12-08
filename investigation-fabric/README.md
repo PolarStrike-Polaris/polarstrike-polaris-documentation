@@ -1,64 +1,61 @@
 ---
-description: "Understand the Investigation Fabric: whether the Control Plane runs investigations itself and how Nodes with the executor role lease investigations and run the reasoning loop on a local model."
+description: "The Investigation Fabric shows where Polaris alerts come from, which Nodes and whether the Control Plane run investigations, and the Node Policy the Control Plane takes its settings from."
 tags: [Polaris, Investigation Fabric, Node]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Investigation Fabric
 
-Investigations run on the Control Plane by default. The Investigation Fabric adds an optional compute tier: Nodes with the `executor` role lease whole investigations over mutual TLS and run the reasoning loop against their local model. The Control Plane stays the authority for grounding, evidence tools, the conclusion schema and disposition.
+Investigations run on the Control Plane, on executor Nodes, or on both. The **Investigation Fabric** shows the whole picture: the connectors alerts come from, the Nodes that can run investigations, and whether the Control Plane runs them itself. It is also where you turn the Control Plane's own investigations on or off.
 
-In the Polaris navigation, select **Infrastructure** > **Investigation Fabric** (`/console/polaris/infrastructure/nodes`).
+To open it, choose **Infrastructure** in the bar under the top bar, then **Investigation Fabric**.
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-investigation-fabric-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-investigation-fabric.png" alt="Investigation Fabric page with the local execution control for the Control Plane server"></picture><figcaption><p>The Investigation Fabric with local execution on the Control Plane.</p></figcaption></figure>
+## See what runs investigations
 
-## What the view shows
+<figure><picture><source srcset="../.gitbook/assets/polaris-fabric-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-fabric.webp" alt="The Investigation Fabric page with Node Policies, the Node health figures, whether the Control Plane runs investigations and the topology"></picture><figcaption><p>Investigation Fabric</p></figcaption></figure>
 
-| Element | Content |
+1. **Node Policies** opens the Node Policies in Infrastructure, where an executor Node gets its model settings on the **Polaris** tab. See [Run investigations on executor Nodes](run-on-executor-nodes.md).
+2. **Nodes healthy** counts the executor Nodes that report in, out of all of them. **Need attention** and **Offline** beside it count those that are degraded, still enrolling, disabled or silent.
+3. **Runs work**, under **Control Plane**, means the Control Plane runs investigations itself. **Stays out** means only Nodes run them.
+4. **Topology** shows where alerts come from, what runs investigations and where results go, for example **This Control Plane** and each executor Node. Select a box to open it.
+
+Below the topology, **Nodes** lists the Nodes whose Node Policy gives them the executor role. **No Node runs this yet** means none does; select **Add Node** to enroll one.
+
+## Choose whether the Control Plane runs investigations
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-fabric-control-plane-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-fabric-control-plane.webp" alt="The Control Plane panel of the Investigation Fabric with the local execution status, the button that turns it off and the Control Plane Node Policy list"></picture><figcaption><p>Whether the Control Plane runs investigations</p></figcaption></figure>
+
+1. **Local execution is active for investigations.** says the Control Plane runs investigations itself. The line also says how many executor Nodes are online.
+2. **Disable local execution** leaves investigations to the executor Nodes alone, after you confirm. When it is off, **Enable local execution** turns it on again at once.
+3. **Control Plane Node policy** chooses the Node Policy whose **Polaris** tab gives the Control Plane its settings, or **Built-in defaults**. Select **Save** beside it to apply a new choice. The Control Plane reads the policy's published revision only.
+
+{% hint style="warning" %}
+With local execution off and no executor Node online, investigations stay **Queued** until a Node comes online. The confirmation asks you to acknowledge this before you continue.
+{% endhint %}
+
+**Runs on** under **Compute** in [Settings](../settings/README.md#choose-where-indicators-and-investigations-come-from) also keeps the Control Plane out: when it is **Executor Nodes only (air-gapped)**, the Control Plane runs no investigation, whatever this panel says.
+
+## Who can do what
+
+| Action | Permission |
 | --- | --- |
-| Local execution control | Whether the Control Plane server runs investigations itself: **Enable local execution** or **Disable local execution** |
-| **Node Policies** | Opens the Node Policies in Infrastructure, where the **Polaris** tab of each Node Policy holds the executor settings |
+| Open the Investigation Fabric | `nodes:read` |
+| See whether the Control Plane runs investigations | `polaris_investigations:read` |
+| Turn local execution on or off and choose the Control Plane's Node Policy | `polaris_connectors:manage` |
+| Change a Node Policy | `nodes:manage` |
 
-The executor settings on the **Polaris** tab of a Node Policy:
+## If something goes wrong
 
-| Setting | Meaning |
-| --- | --- |
-| **LLM base URL** | The local OpenAI-compatible endpoint, for example `http://host.docker.internal:11434/v1` |
-| **Model** | The local model id, for example `granite4.1:3b` |
-| **Lease poll interval (seconds)** | How often the executor asks for work, 1 to 3,600 seconds |
-
-Each executor Node's detail shows **AI compute**: **Active leases**, **Running now**, **Concluded (lifetime)** and **Investigations run here**.
-
-## How leasing works
-
-1. An executor Node calls the lease endpoint and claims queued investigations, each with the prompt the Control Plane built.
-2. The Node runs the model and relays each reply. The Control Plane runs the requested evidence tool or finalizes the verdict.
-3. The Node renews its lease with a heartbeat. An executor that stalls lets its lease expire, and the Control Plane reclaims the investigation for another executor or for local execution.
-
-## States and badges
-
-| Setting | Where | Meaning |
+| You see | Why | What to do |
 | --- | --- | --- |
-| Compute **Mode** **Control plane (default)** (`cp-resident`) | [Settings](../settings/README.md) | The Control Plane runs investigations; executors add capacity. |
-| Compute **Mode** **Executor nodes only (air-gap)** | [Settings](../settings/README.md) | Only enrolled executor Nodes run investigations. |
-| **Disable local execution?** | This view | Disabling leaves only executor Nodes; the dialog warns when no Node is online. |
+| **No Node runs this yet** | No Node Policy gives a Node the executor role. | Nothing to do if the Control Plane runs investigations. Otherwise, see [Run investigations on executor Nodes](run-on-executor-nodes.md). |
+| **Local execution status is unavailable.** | The Control Plane did not answer. | Select **Retry**. |
+| **No executors are online to take over.** in the confirmation | Turning local execution off would leave no one to run investigations. | Bring an executor Node online first, or keep local execution on. |
+| Investigations stay **Queued** | Neither the Control Plane nor any Node runs them. | Turn local execution on, or check that the executor Nodes are online. |
 
-## Permissions
-
-| Action | Permission | Built-in roles that have it |
-| --- | --- | --- |
-| Open the view | `nodes:read` (**Nodes Read**) | `super_admin`, `realm_owner`, `node_operator`, `auditor` |
-| Read local execution and executor load | `polaris_investigations:read` (**Polaris Investigations Read**) | `super_admin`, `realm_owner`, `security_admin`, `security_analyst`, `auditor` |
-| Enable or disable local execution, change Node defaults | `polaris_connectors:manage` (**Polaris Connectors Manage**) | `super_admin`, `realm_owner`, `security_admin` |
-| Edit the executor settings of a Node Policy | `nodes:manage` (**Nodes Manage**) | `super_admin`, `realm_owner`, `node_operator` |
-
-## Tasks
+## Next steps
 
 - [Run investigations on executor Nodes](run-on-executor-nodes.md)
-
-## Related
-
-- [Settings](../settings/README.md)
-- [Enroll a Node](/docs/platform)
-- [Working with other products](../working-with-other-products.md)
+- [Choose the model Polaris uses](../settings/configure-the-ai-provider.md)
+- [Enroll a Node](/docs/platform/infrastructure/enroll-a-node.md)

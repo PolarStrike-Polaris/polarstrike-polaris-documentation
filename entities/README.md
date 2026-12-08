@@ -1,50 +1,83 @@
 ---
-description: "Use the Entities view to pivot on the users, hosts, IPs, hashes, URLs and processes your alerts name, and see their alert footprint."
+description: "Entities lists the users, hosts, addresses, files and processes your alerts name, and each entity page shows its risk, its alerts and what appears with it."
 tags: [Polaris, Entities]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Entities
 
-Entities are the observable identities your alerts name: users, hosts, IP addresses, hashes, URLs and processes. The Entities view shows each one's alert footprint across the connected environment and the other entities it appears with, so you can pivot from one alert to everything related.
+An entity is something an alert names: a user, a host, an IP address, a file hash, a web address or a process. **Entities** shows how often each one appears in your alerts, and each entity's page shows its risk, every alert that names it and the other entities it appears with. Use it to go from one alert to everything around it.
 
-In the Polaris navigation, select **Operations** > **Entities** (`/console/polaris/entities`). Entity values in alerts, investigations and indicators link to the same entity page.
+To open it, choose **Operations** in the bar under the top bar, then **Entities**. Every entity named on an alert, an investigation or an indicator links to the same entity page.
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-entities-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-entities.png" alt="Entities index listing users, hosts and IP addresses named by alerts, with alert counts, open alerts and maximum severity"></picture><figcaption><p>Entities extracted from the connected alerts.</p></figcaption></figure>
-
-## What the view shows
-
-| Element | Content |
+| You want to | Read |
 | --- | --- |
-| Search | **Search value or kind** searches the whole alert store |
-| Columns | **Kind**, **Entity**, **Alerts**, **Open now**, **Max severity**, **Last seen** |
-| Filters | **Kind** (**Users**, **Hosts**, **IPs**, **Hashes**, **URLs**, **Processes**), **Max severity**, **Open alerts** (**Has open alerts**, **No open alerts**) |
-| Entity page | Tiles **Alerts**, **Open now**, **Max severity**, **Confirmed true positives**; **Alerts naming this entity**; **Related entities** with **Overlapping alerts** |
+| Find a user, host or address | [Find an entity](#find-an-entity) |
+| See how risky an entity is and which alerts name it | [Read an entity's page](#read-an-entitys-page) |
+| See what appears together with an entity | [See related entities](#see-related-entities) |
+| Know where entities come from | [Where entities come from](#where-entities-come-from) |
 
-Connectors extract entities with their field mapping. For example, the Elastic Security connector maps `host.name` to a host, `user.name` to a user, and `source.ip` and `destination.ip` to IP addresses.
+## Find an entity
 
-## States and badges
+<figure><picture><source srcset="../.gitbook/assets/polaris-entities-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-entities.webp" alt="The Entities page with the search box, the Kind, Max severity, Open alerts and Last seen filters and the hosts, users, addresses and files named by alerts"></picture><figcaption><p>Entities</p></figcaption></figure>
 
-| Message | Meaning |
+1. **Search value or kind** searches every alert, not only the rows on screen. Type part of a value, such as a host name, or a whole kind, such as host or user.
+2. **Kind** keeps **Users**, **Hosts**, **IPs**, **Hashes**, **URLs** or **Processes**.
+3. **Max severity** keeps entities by the highest severity of their alerts: **High (70+)**, **Medium** or **Low (<40)**.
+4. **Open alerts** keeps the entities that have open alerts, or those that have none.
+5. **Last seen** keeps the entities whose latest alert arrived during the period you choose.
+6. **fin-ws-114**, like every value in the list, opens the entity's page.
+
+The table lists up to 200 entities, those named by the most alerts first. **Open now** counts the alerts that are still **New** or **Triaging**.
+
+## Read an entity's page
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-entity-page-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-entity-page.webp" alt="The page of the host fin-ws-114 with its risk, its alert counts and the alerts that name it"></picture><figcaption><p>An entity</p></figcaption></figure>
+
+1. **Critical Risk**, **Elevated Risk** or **Normal Risk**: the risk badge sums up the entity. See the table below.
+2. **Open now** counts its alerts that are still **New** or **Triaging**. **Alerts** and **Max severity** beside it cover all its alerts.
+3. **Confirmed true positives** counts its alerts whose investigation ended **True positive**.
+4. **Every alert that names it** is listed under **Alerts**, up to the latest 100, with the source, severity, status and rule.
+5. **LSASS memory access**, like every alert title, opens the alert. See [Triage an alert](../siem-alerts/triage-an-alert.md).
+
+| Badge | When |
 | --- | --- |
-| **Entity index is waiting for telemetry** | No alert has named an entity yet. |
-| **No co-occurring entities** | No other entity shares an alert with this one. |
+| **Critical Risk** | At least one alert naming it was confirmed a true positive, or it has an open alert and one of its alerts reached a severity of 80 or more. |
+| **Elevated Risk** | It has an open alert, or one of its alerts reached a severity of 50 or more. |
+| **Normal Risk** | Neither: its alerts are closed and none was severe. |
 
-## Permissions
+**First seen** and **Last seen** under the name are the dates of its first and latest alert.
 
-| Action | Permission | Built-in roles that have it |
+## See related entities
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-entity-related-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-entity-related.webp" alt="The Related entities section of a host page, listing the user, addresses and process that appear in the same alerts"></picture><figcaption><p>Related entities</p></figcaption></figure>
+
+1. **What appears in the same alerts as fin-ws-114** is what **Related entities** lists: for example the user signed in on a host, or the address a host talked to.
+2. **Overlapping alerts** counts the alerts they share. The list opens with the largest overlap first.
+3. **The overlap (sample)** names some of the shared alerts. Select one to open it, or select a related entity to open its own page.
+
+## Where entities come from
+
+Polaris takes entities from the alerts its connectors bring in. Each connector maps fields of the SIEM alert to entities: for example, the Elastic Security connector takes the host name, the user name and the source and destination IP addresses. An alert whose connector maps no entity fields adds nothing here. See [SIEM Connectors](../siem-connectors/README.md).
+
+## Who can do what
+
+| Action | Permission |
+| --- | --- |
+| See entities and entity pages | `polaris_alerts:read` |
+
+## If something goes wrong
+
+| You see | Why | What to do |
 | --- | --- | --- |
-| View entities | `polaris_alerts:read` (**Polaris SIEM Alerts Read**) | `super_admin`, `realm_owner`, `security_admin`, `security_analyst`, `auditor` |
+| **No entities yet** | No alert names an entity. Some connectors, such as the Atlas connector, bring in alerts without entities. | Connect a SIEM whose connector maps entities, or check the connector's field mapping. See [Build a custom connector](../marketplace/build-a-custom-connector.md). |
+| **No entity matches** | Nothing in the alerts matches what you typed. | Select **Clear search**, or type a shorter part of the value. |
+| **No entity selected** | The page was opened without an entity. | Open the entity from an alert, an investigation or **Entities**. |
+| **No co-occurring entities** | No other entity appears in this entity's alerts. | Nothing to do. |
 
-## Troubleshooting
+## Next steps
 
-| Code | HTTP | Meaning | What to do |
-| --- | --- | --- | --- |
-| `ENTITY_VALUE_REQUIRED` | 400 | The entity request has no value. | Open the entity from a link or search by value. |
-
-## Related
-
-- [SIEM Alerts](../siem-alerts/README.md)
 - [Indicators](../indicators/README.md)
-- [Build a custom connector](../marketplace/build-a-custom-connector.md)
+- [Triage an alert](../siem-alerts/triage-an-alert.md)
+- [Read an investigation](../investigations/read-an-investigation.md)

@@ -1,62 +1,54 @@
 ---
-description: "Learn what Polaris does with SIEM alerts, how the Console is organized, and where to start your first AI investigation."
+description: "What Polaris does with your SIEM alerts, how its pages are organized and where to start."
 tags: [Polaris, AI SOC]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Polaris overview
 
-Polaris is the AI SOC of PolarStrike. It pulls alerts from your SIEM through SIEM connectors, opens one investigation per alert, gathers evidence with read-only tools, and concludes with a verdict, a confidence and recommended actions. SOC analysts use Polaris to work the alert queue, to approve or correct each AI conclusion in the Review Queue, and to see confirmed indicators, entities and ATT&CK coverage across the connected environment.
+Polaris is the AI SOC of PolarStrike. It brings in the alerts your SIEM raises, opens an investigation for each one, gathers evidence with read-only searches and reaches a verdict with a confidence and recommended actions. Analysts use it to work the alert queue, to approve or correct each conclusion, and to see which indicators, users, hosts and ATT&CK techniques the alerts point at.
+
+1. **Alert arrives.** A SIEM connector asks the SIEM for new alerts every minute or on its own interval. Polaris rates every alert from 0 to 100, whatever scale the SIEM uses.
+2. **Investigation opens.** Every new alert gets its own investigation. The most severe and oldest run first.
+3. **Evidence and verdict.** The AI analyst may only read: it searches Telemetry, checks threat intelligence, the rule's history and your environment facts, and records every step. It ends with a verdict, a confidence and a severity.
+4. **Decision.** A confident true positive is escalated to the SOC. A confident benign verdict can close itself when you allow it. Everything else waits for a person in the **Review Queue**.
+5. **Back to the SIEM.** The alert's new status is written back to the SIEM, so both sides agree.
 
 ## Start here
 
-1. [Before you begin](before-you-begin.md): the license, permissions, model pool and connectors Polaris needs.
-2. [Quickstart](quickstart.md): connect Atlas, let Polaris investigate its alerts, and review a verdict.
-3. [Investigations](investigations/README.md): how an investigation works, stage by stage.
-4. [Review Queue](review-queue/README.md): the human decision on each AI conclusion.
-5. [SIEM Connectors](siem-connectors/README.md): the alert sources Polaris reads and writes back to.
-
-## Prerequisites
-
-| You need | Documented in |
+| You want to | Read |
 | --- | --- |
-| A license that includes Polaris (product key `polaris`) | [Licensing](/docs/platform) |
-| At least one SIEM connector, for example to Atlas | [Connect Atlas to Polaris](siem-connectors/connect-atlas.md) |
-| An OpenAI-compatible model endpoint or a Smart LLM pool | [Choose the model Polaris uses](settings/configure-the-ai-provider.md) |
-| Polaris permissions such as `polaris_alerts:read` | [Permissions](reference/permissions.md) |
-| Optional: Nodes with the `executor` role | [Investigation Fabric](investigation-fabric/README.md) |
+| Check what Polaris needs before the first investigation | [Before you begin](before-you-begin.md) |
+| Connect Atlas and review your first verdict | [Quickstart](quickstart.md) |
+| See the state of the AI SOC at a glance | [Overview](overview/README.md) |
+| Find and triage an alert | [SIEM Alerts](siem-alerts/README.md) |
+| Read what an investigation found | [Read an investigation](investigations/read-an-investigation.md) |
+| Approve, override or send back a verdict | [Review an AI verdict](review-queue/review-a-verdict.md) |
+| Connect a SIEM | [SIEM Connectors](siem-connectors/README.md) |
+| Choose the model and what Polaris decides on its own | [Settings](settings/README.md) |
 
-## How Polaris works
+## How the pages are organized
 
-<figure><picture><source srcset=".gitbook/assets/polaris-overview-dark.svg" media="(prefers-color-scheme: dark)"><img src=".gitbook/assets/polaris-overview.svg" alt="SIEM sources feed SIEM connectors, which write alerts into SIEM Alerts. Each alert opens an investigation that uses evidence tools and threat intel and concludes with a verdict; low-confidence conclusions go to the Review Queue."></picture><figcaption><p>From SIEM alert to reviewed verdict.</p></figcaption></figure>
+The Polaris navigation has four groups. Choose the group name at the left of the bar under the top bar to switch between them.
 
-1. A SIEM connector polls its source, by default every 60 seconds, and stores new alerts as SIEM Alerts with a severity normalized to 0 to 100.
-2. Triage opens one investigation per alert. An alert whose observable matches a published threat indicator moves up the queue.
-3. The investigation correlates related alerts, enriches entities, and runs the AI reasoning loop. The model may only request read-only evidence tools, such as `siem_query` (StrikeQL over Atlas Telemetry), `entity_risk`, `threat_intel_lookup`, `rule_history` and `knowledge_search`.
-4. The verdict is `true_positive`, `false_positive`, `benign_true_positive` or `inconclusive`. Disposition escalates confident true positives, can auto-close confident benign verdicts when you allow it, and sends the rest to the Review Queue.
-5. Triage status is written back to the source SIEM.
-
-## How the Console is organized
-
-| Navigation group | View | Use it to |
+| Group | Page | Use it to |
 | --- | --- | --- |
-| Operations | [Overview](overview/README.md) | Read queue depth, pipeline state, verdict mix and connector health. |
-| Operations | [SIEM Alerts](siem-alerts/README.md) | Triage alerts and open investigations. |
-| Operations | [Investigations](investigations/README.md) | Read evidence, reasoning and verdicts. |
-| Operations | [Review Queue](review-queue/README.md) | Approve, override or send back AI conclusions. |
-| Operations | [Indicators](indicators/README.md) | See observables confirmed malicious by investigations. |
-| Operations | [Entities](entities/README.md) | Pivot on users, hosts, IPs, hashes, URLs and processes. |
-| Operations | [Threat Intel](threat-intel/README.md) | Manage or read the indicators investigations check. |
-| Operations | [ATT&CK Coverage](attack-coverage/README.md) | See technique-level alert activity. |
-| Connect | [SIEM Connectors](siem-connectors/README.md) | Configure, test and poll alert sources. |
-| Connect | [Marketplace](marketplace/README.md) | Choose a connector kind or build a custom one. |
-| Infrastructure | [Investigation Fabric](investigation-fabric/README.md) | Decide where investigations run. |
-| Settings | [Settings](settings/README.md) | Choose the model, set the disposition, intel mode and retention. |
+| **Operations** | [Overview](overview/README.md) | See open alerts, investigations, the review backlog, verdicts and connector health. |
+| **Operations** | [SIEM Alerts](siem-alerts/README.md) | Find alerts, start investigations, close, suppress or reopen alerts. |
+| **Operations** | [Investigations](investigations/README.md) | Read evidence, reasoning and verdicts, ask questions and export reports. |
+| **Operations** | [Review Queue](review-queue/README.md) | Decide on the conclusions that wait for a person. |
+| **Operations** | [Indicators](indicators/README.md) | See the values that true-positive investigations confirmed as malicious. |
+| **Operations** | [Entities](entities/README.md) | Follow a user, host, address, file or process across every alert. |
+| **Operations** | [Threat Intel](threat-intel/README.md) | See or manage the indicators investigations check. |
+| **Operations** | [ATT&CK Coverage](attack-coverage/README.md) | See which ATT&CK techniques the alerts map to. |
+| **Connect** | [SIEM Connectors](siem-connectors/README.md) | Watch, test, poll, pause and edit connectors. |
+| **Connect** | [Marketplace](marketplace/README.md) | Connect a SIEM or build a connector for any HTTP source. |
+| **Infrastructure** | [Investigation Fabric](investigation-fabric/README.md) | See where investigations run: on the Control Plane, on executor Nodes or both. |
+| **Settings** | [Settings](settings/README.md) | Choose the model, the thresholds, the threat intelligence source, retention and site context. |
 
-## Related
+## Next steps
 
+- [Before you begin](before-you-begin.md)
 - [Quickstart](quickstart.md)
 - [Working with other products](working-with-other-products.md)
-- [Investigation and alert states](reference/states.md)
-- [Error codes](reference/error-codes.md)

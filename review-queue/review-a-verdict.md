@@ -1,70 +1,83 @@
 ---
-description: "Approve, override or send back an AI investigation conclusion, and record whether the verdict was right."
+description: "Approve, override or send back an AI conclusion in Polaris, and say whether a verdict was right."
 tags: [Polaris, Review Queue]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Review an AI verdict
 
-Each investigation in the Review Queue needs one human decision. Read the evidence, then approve the AI conclusion, replace it with your own verdict, or send it back with guidance.
+An investigation that is **Awaiting review** needs one decision from a person. Read what it found, then approve the AI verdict, replace it with your own, or send it back for a fresh run with guidance. Your decision changes the alert and is written back to the SIEM.
 
-## Before you begin
+Open the investigation from the [Review Queue](README.md), or from **Investigations** filtered to **Awaiting review**. Read it first: see [Read an investigation](../investigations/read-an-investigation.md).
 
-- `polaris_reviews:manage`, and `polaris_investigations:manage` for feedback: [Permissions](../reference/permissions.md).
-- An investigation with status **Awaiting review**: [Review Queue](README.md).
-- The evidence read: [Read an investigation](../investigations/read-an-investigation.md).
+| You want to | Read |
+| --- | --- |
+| Accept or reject a conclusion | [Decide on a conclusion](#decide-on-a-conclusion) |
+| Put your own verdict in place of the AI verdict | [Override the verdict](#override-the-verdict) |
+| Have the investigation run again with your hints | [Send it back for a fresh run](#send-it-back-for-a-fresh-run) |
+| Tell Polaris whether a verdict was right | [Say whether the verdict was right](#say-whether-the-verdict-was-right) |
 
-## Open the investigation
+## Decide on a conclusion
 
-1. In the Polaris navigation, select **Operations** > **Review Queue**.
-2. Open the investigation. **Verdict & summary** shows **Human review required: the conclusion applies only after your decision.**
+<figure><picture><source srcset="../.gitbook/assets/polaris-review-decision-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-review-decision.webp" alt="An investigation awaiting review with its verdict summary and the Approve conclusion, Override verdict and Send back for a fresh run buttons"></picture><figcaption><p>Decide on a conclusion</p></figcaption></figure>
 
-## Decide
+1. **Human review required: the conclusion applies only after your decision.** appears under **Verdict & summary** while the investigation waits for you.
+2. **Approve conclusion** makes the AI verdict final. It cannot be selected when there is no AI verdict: override or send back instead.
+3. **Override verdict** opens a short form to put your own verdict in place. See [Override the verdict](#override-the-verdict).
+4. **Send back for a fresh run** opens a box for guidance and runs the investigation again. See [Send it back for a fresh run](#send-it-back-for-a-fresh-run).
 
-{% tabs %}
-{% tab title="Approve" %}
-1. Select **Approve conclusion**.
-2. The investigation moves to **Concluded** with the AI verdict.
+When a verdict becomes final, the investigation and its alerts change:
 
-To approve several at once, select them in **Investigations** and select **Approve reviews**.
-{% endtab %}
-{% tab title="Override" %}
-1. Select **Override verdict**.
-2. Choose the **Effective verdict**: **True positive**, **False positive**, **Benign true positive** or **Inconclusive**.
-3. Enter the reason in **Why is this verdict wrong? (required)** and an optional **Note (optional)**.
-4. Select **Apply override**.
-{% endtab %}
-{% tab title="Send back" %}
-1. Select **Send back for a fresh run**.
-2. Enter **Guidance for the engine (what to look at)**, for example which host or account to check.
-3. Select **Send back**. The investigation returns to **Queued** (**Investigation requeued**).
-{% endtab %}
-{% endtabs %}
+| Final verdict | Investigation | Alerts |
+| --- | --- | --- |
+| **True positive** | **Escalated** | **Escalated** |
+| **False positive** or **Benign true positive** | **Concluded** | **Closed** |
+| **Inconclusive** | **Concluded** | **Investigated** |
 
-## Record feedback
+A message confirms the decision, for example **Conclusion approved: consequences applied to the linked alerts**. The decision, with your note, is added to the **Reasoning timeline**.
 
-Under **Was this verdict right?**, select **Agree** or **Disagree**. **Disagree** asks you to explain why. The Console confirms **Feedback recorded: it feeds the tuning insights**.
+To approve several investigations you have already read, tick them on **Investigations** and select **Approve reviews**. See [Investigations](../investigations/README.md#run-investigations-again-or-approve-several).
 
-{% hint style="success" %}
-The investigation leaves the Review Queue, and its source alert's status is written back to the SIEM.
-{% endhint %}
+## Override the verdict
 
-## Troubleshooting
+<figure><picture><source srcset="../.gitbook/assets/polaris-review-override-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-review-override.webp" alt="The Override verdict form of an investigation awaiting review, with the verdict list, the note box and Apply override"></picture><figcaption><p>Override the verdict</p></figcaption></figure>
 
-| Code | HTTP | Meaning | What to do |
-| --- | --- | --- | --- |
-| `INVESTIGATION_NOT_REVIEWABLE` | 400 | The investigation is no longer `awaiting_review`. | Refresh; another analyst may have decided. |
-| `REVIEW_DECISION_INVALID` | 400 | The decision is not approve, override or rerun. | Retry from the Console. |
-| `REVIEW_VERDICT_REQUIRED` | 400 | An override has no **Effective verdict**, or an approve has no AI verdict. | Choose a verdict, or override instead of approving. |
-| `REVIEW_VERDICT_INVALID` | 400 | The effective verdict is not one of the four verdicts. | Choose a listed verdict. |
-| `REVIEW_NOTE_REQUIRED` | 400 | An override has no reason. | Enter why the verdict is wrong. |
-| `FEEDBACK_NO_VERDICT` | 400 | The investigation has no verdict to rate. | Wait until it concludes. |
-| `FEEDBACK_NOTE_REQUIRED` | 400 | **Disagree** needs an explanation. | Enter the reason. |
-| `FEEDBACK_ASSESSMENT_INVALID` | 400 | The assessment is not `agree` or `disagree`. | Retry from the Console. |
+1. **True positive**, **False positive**, **Benign true positive** or **Inconclusive**: choose the verdict that should apply.
+2. **Note (optional)** takes why you override. Despite its name, Polaris refuses an override without a reason, and the reason is kept with the decision.
+3. **Apply override** makes your verdict final. The message **Verdict overridden: consequences applied under your review** confirms it.
+
+## Send it back for a fresh run
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-review-send-back-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-review-send-back.webp" alt="The Send back for a fresh run form of an investigation awaiting review, with the guidance box and the Send back button"></picture><figcaption><p>Send it back with guidance</p></figcaption></figure>
+
+1. **Guidance for the engine (what to look at)** takes what the AI analyst should check, for example a host, an account or a time window. The guidance is optional, but it is what makes the new run better.
+2. **Send back** puts the investigation back in the queue as **Queued**. The message **Sent back: the engine will re-run with your guidance** confirms it.
+
+The new run starts without a verdict. Its earlier steps stay on the **Reasoning timeline**, so you can compare the two runs.
+
+## Say whether the verdict was right
+
+Under the summary of any investigation that has a verdict, **Was this verdict right?** offers **Agree** and **Disagree**. The number beside each button is how many people chose it. **Disagree** asks **Why is this verdict wrong? (required)**. Your feedback becomes guidance for later investigations of alerts from the same rule, and counts in **Noisiest rules** on the [Overview](../overview/README.md#find-noisy-rules). See [Read an investigation](../investigations/read-an-investigation.md#say-whether-the-verdict-was-right).
+
+## Who can do what
+
+| Action | Permission |
+| --- | --- |
+| Approve, override or send back | `polaris_reviews:manage` |
+| Agree or disagree with a verdict | `polaris_investigations:manage` |
+
+## If something goes wrong
+
+| You see | Why | What to do |
+| --- | --- | --- |
+| **Review failed** with a reason that the investigation is not awaiting review | Someone decided first, or the investigation changed. | Reload the page to see the decision. |
+| **Review failed** with a reason that a note is required | You overrode the verdict without a reason. | Write why in the note box, then select **Apply override** again. |
+| **Approve conclusion** cannot be selected | The investigation has no AI verdict. | Use **Override verdict** or **Send back for a fresh run**. |
+| The buttons cannot be selected and point to a permission | Your role lacks `polaris_reviews:manage`. | Ask an administrator. See [Permissions](../reference/permissions.md). |
 
 ## Next steps
 
 - [Export an investigation report](../investigations/export-a-report.md)
 - [Indicators](../indicators/README.md)
-- [Configure the AI provider](../settings/configure-the-ai-provider.md)
+- [States and verdicts](../reference/states.md)

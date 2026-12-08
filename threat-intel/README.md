@@ -1,65 +1,67 @@
 ---
-description: "Understand Threat Intel in Polaris: the indicator store investigations check before the model runs, and who manages it in local and Forecast modes."
-tags: [Polaris, Threat Intel, Forecast]
+description: "Threat Intel lists the threat indicators Polaris investigations check every alert against, managed by Forecast or by your analysts in Polaris."
+tags: [Polaris, Threat Intel]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Threat Intel
 
-Threat Intel is the indicator store every investigation checks. Before the model runs, Polaris looks up each observable of the alert; a match against a published indicator moves the investigation up the queue and grounds the analysis with the match. The store is managed either by your analysts (local mode) or by Forecast (Forecast mode).
+Threat indicators are addresses, domains, web addresses, file hashes, email addresses and other values known to be malicious. Every investigation checks its alert against them before the AI analyst starts: an alert that names a published indicator moves up the queue, and its investigation starts with the match as evidence. **Threat Intel** lists the indicators.
 
-In the Polaris navigation, select **Operations** > **Threat Intel** (`/console/polaris/intel`).
+The indicators are managed in one of two places, chosen under **Threat intelligence** in [Settings](../settings/README.md#choose-where-indicators-and-investigations-come-from):
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-threat-intel-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-threat-intel.png" alt="Threat Intel list of indicators with type, value, severity, confidence, source, status and expiry"></picture><figcaption><p>Threat Intel indicators that investigations check.</p></figcaption></figure>
+- **Forecast**, with its feeds, scoring and decay. Threat Intel is then read only.
+- **Analysts, in Polaris**: your team adds, imports and revokes indicators here.
 
-## Modes
+To open it, choose **Operations** in the bar under the top bar, then **Threat Intel**.
 
-The mode is the **Mode** setting under **Threat intelligence** in [Settings](../settings/README.md):
+{% hint style="info" %}
+Threat Intel holds what others know about threats. [Indicators](../indicators/README.md) holds what your own investigations proved. Both help investigations.
+{% endhint %}
 
-| Mode | Setting value | Who manages the store |
-| --- | --- | --- |
-| **Auto (Forecast when present, local otherwise)** | `auto` (default) | Forecast when a Forecast intel provider is registered on the Control Plane, otherwise local |
-| **Forecast-managed (feeds, scoring, decay)** | `forecast` | Forecast. The view is read-only and shows **Managed by Forecast** with **Open Forecast**. |
-| **Local (analyst-managed indicators)** | `local` | Your analysts: add, import, revoke, expiry |
+## Read indicators managed by Forecast
 
-## What the view shows
+<figure><picture><source srcset="../.gitbook/assets/polaris-intel-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-intel.webp" alt="The Threat Intel page managed by Forecast, with the Managed by Forecast banner, Open Forecast, the search box and the Type and Status filters"></picture><figcaption><p>Threat Intel managed by Forecast</p></figcaption></figure>
 
-| Element | Content |
+1. **Managed by Forecast** says that Forecast feeds, scores and ages the indicators, so this page only shows them.
+2. **Open Forecast** opens Forecast, where you manage the indicators and their sources. See the [Forecast documentation](/docs/forecast/README.md).
+3. **Search indicators** finds an indicator by its value, type, source or description.
+4. **Type** keeps one or more kinds of indicator, for example **ip** or **domain**.
+5. **Status** keeps the indicators in force, **Active (published)**, or the **Revoked** ones.
+
+The table gives each indicator's **Type**, **Severity**, **Confidence** from 0 to 100, **Source**, **Status**, when it **Expires** and when it was **Added**.
+
+## Manage indicators in Polaris
+
+When analysts manage the indicators in Polaris, the page adds what they need to do it.
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-intel-local-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-intel-local.webp" alt="The Threat Intel page in local mode with Import CSV, Add indicator and indicators added by analysts, with their source, expiry and the Revoke button"></picture><figcaption><p>Threat Intel managed by analysts</p></figcaption></figure>
+
+1. **Import CSV** adds many indicators at once from text. See [Add a threat indicator](add-an-indicator.md#import-many-indicators).
+2. **Add indicator** adds one indicator. See [Add a threat indicator](add-an-indicator.md#add-one-indicator).
+3. **Source** says whether an indicator was added by hand or imported.
+4. **Expires** is when the indicator stops matching on its own. **Never** means it stays until someone revokes it.
+5. **Revoke** stops an indicator from matching new and queued investigations at once, after you confirm. The row stays on the list, marked **Revoked**, as a record.
+
+## Who can do what
+
+| Action | Permission |
 | --- | --- |
-| Columns | **Type**, **Indicator**, **Severity**, **Confidence**, **Source**, **Status**, **Expires**, **Added**, **Revoke** |
-| Filters | **Type**, **Severity**, **Source**, **Status** |
-| Local mode actions | **Add indicator**, **Import CSV**, **Revoke** |
+| See threat indicators | `polaris_alerts:read` |
+| Add, import and revoke indicators | `polaris_connectors:manage` |
+| Choose who manages the indicators | `polaris_connectors:manage` |
 
-Indicator types are `ip`, `domain`, `url`, `hash`, `email`, `user`, `host` and `file`.
+## If something goes wrong
 
-## States and badges
-
-| Status | Meaning |
-| --- | --- |
-| **Active (published)** | Matches new and queued investigations. |
-| **Revoked** | No longer matches. Expired indicators are revoked automatically. |
-
-## Permissions
-
-| Action | Permission | Built-in roles that have it |
+| You see | Why | What to do |
 | --- | --- | --- |
-| View indicators | `polaris_alerts:read` (**Polaris SIEM Alerts Read**) | `super_admin`, `realm_owner`, `security_admin`, `security_analyst`, `auditor` |
-| Add, import, revoke (local mode) | `polaris_connectors:manage` (**Polaris Connectors Manage**) | `super_admin`, `realm_owner`, `security_admin` |
+| **No indicators yet** | Forecast has not published indicators for your tenant, or no analyst has added one. | In Forecast mode, check the sources in Forecast. Otherwise, add or import indicators. |
+| **Import CSV** and **Add indicator** are missing | Forecast manages the indicators. | Manage them in Forecast, or choose **Analysts, in Polaris** under **Threat intelligence** in [Settings](../settings/README.md). |
+| **Revoke failed** with a reason | The indicator could not be revoked, for example because Forecast now manages the indicators. | Read the reason and reload the page. |
 
-## Tasks
+## Next steps
 
 - [Add a threat indicator](add-an-indicator.md)
-
-## Troubleshooting
-
-| Code | HTTP | Meaning | What to do |
-| --- | --- | --- | --- |
-| `INTEL_MANAGED_BY_FORECAST` | 400 | The store is in Forecast mode; Polaris does not write beside Forecast. | Manage indicators in Forecast, or switch **Mode** to local in Settings. |
-| `VALIDATION_001` | 400 | "indicator_type must be one of ip, domain, url, hash, email, user, host, file", or another field is invalid. | Correct the field. |
-
-## Related
-
 - [Indicators](../indicators/README.md)
 - [Working with other products](../working-with-other-products.md)
-- [Settings](../settings/README.md)

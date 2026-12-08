@@ -1,62 +1,761 @@
-# Screenshots for the Polaris documentation space. Captured from the seeded stack by
-# scripts/docs/capture_docs_screenshots.py (each entry also produces the -dark.png twin).
-- file: polaris-overview-page.png
+# Screenshots for the Polaris documentation space. Captured from the local stack (Polaris with the Atlas
+# connector). Where the stack's own records are thin, an entry answers the Console's read in the capture
+# browser only (mocks: under .capture/). Each entry also captures the dark variant (<file stem>-dark.webp).
+
+# Overview (overview/README.md)
+- file: polaris-overview-panels.webp
   route: /console/polaris
-  wait_for: "text=Operating outcomes"
-  alt: "Polaris Overview with open alert intake, active investigations, awaiting review and connector coverage, followed by operating outcomes and the verdict composition"
-  caption: "The Overview with alerts arriving from the Atlas connector."
-- file: polaris-siem-alerts.png
+  wait_for: ":text-is('Verdicts of concluded investigations (count)')"
+  mocks:
+    - match: "**/api/v1/polaris/overview*"
+      file: .capture/overview.json
+    - match: "**/api/v1/polaris/overview/digest*"
+      file: .capture/overview-digest.json
+  callouts:
+    - {target: "main :text-is('15') >> nth=0", side: right}
+    - {target: "main :text-is('11') >> nth=0", side: right}
+    - {target: "main :text-is('68%') >> nth=0", side: right}
+    - {target: ":text-is('Alerts and outcomes per day (count)')", side: bottom}
+    - {target: ":text-is('Verdicts of concluded investigations (count)')", side: bottom}
+    - {target: "role=button[name='Export']", side: top}
+  alt: "The Polaris Overview with the Open alerts, Awaiting review and Closed by the engine panels, the alerts and outcomes per day chart, the verdicts chart and the Export button"
+  caption: "The top of the Overview"
+- file: polaris-overview-states.webp
+  route: /console/polaris
+  wait_for: ":text-is('Verdicts of concluded investigations (count)')"
+  mocks:
+    - match: "**/api/v1/polaris/overview*"
+      file: .capture/overview.json
+    - match: "**/api/v1/polaris/overview/digest*"
+      file: .capture/overview-digest.json
+  steps:
+    - scroll: ":text-is('Operating outcomes')"
+  callouts:
+    - {target: ":text-is('Alerts by state (count)')", side: bottom}
+    - {target: ":text-is('Investigations by state (count)')", side: bottom}
+    - {target: ":text-is('95% false positive, tune')", side: top}
+    - {target: ":text-is('Operating outcomes')", side: bottom}
+    - {target: ":text-is('Weekly digest')", side: bottom}
+    - {target: "role=button[name='Copy as Markdown']", side: left}
+  alt: "The Alerts by state and Investigations by state charts, the Noisiest rules panel, and the Operating outcomes and Weekly digest panels with the Copy as Markdown button"
+  caption: "States, noisy rules and outcomes"
+
+# SIEM Alerts (siem-alerts/README.md, siem-alerts/triage-an-alert.md)
+- file: polaris-alerts-list.webp
   route: /console/polaris/alerts
-  wait_for: "text=Poll connectors"
-  alt: "SIEM Alerts list with Atlas detection alerts, their source, severity, status and rule"
-  caption: "SIEM Alerts from the Atlas connector."
-- file: polaris-investigations.png
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/polaris/siem-alerts*"
+      file: .capture/siem-alerts.json
+  callouts:
+    - {target: "[placeholder='Search alerts']", side: bottom}
+    - {target: "role=button[name=/^Time range:/]", side: top}
+    - {target: "role=button[name=/^Severity:/]", side: top}
+    - {target: "role=button[name=/^Status:/]", side: top}
+    - {target: "role=button[name=/^Source:/]", side: top}
+    - {target: "role=button[name='Poll connectors']", side: top}
+    - {target: "main :text-is('Encoded PowerShell command line') >> nth=0", side: right}
+  alt: "The SIEM Alerts page with the search box, the Time range, Severity, Status and Source filters, the Poll connectors button and the alert table"
+  caption: "SIEM Alerts"
+- file: polaris-alerts-severity.webp
+  route: /console/polaris/alerts
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/polaris/siem-alerts*"
+      file: .capture/siem-alerts.json
+  steps:
+    - click: "role=button[name=/^Severity:/]"
+    - wait_for: ":text-is('Critical (90+)')"
+  callouts:
+    - {target: ":text-is('Critical (90+)')", side: right}
+    - {target: ":text-is('High (70+)')", side: right}
+    - {target: ":text-matches('^Medium .40.69.$')", side: right}
+    - {target: ":text-is('Low (<40)')", side: right}
+  alt: "The Severity filter open on the SIEM Alerts page, offering Critical (90+), High (70+), Medium and Low"
+  caption: "The Severity filter"
+- file: polaris-alerts-bulk.webp
+  route: /console/polaris/alerts
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/polaris/siem-alerts*"
+      file: .capture/siem-alerts.json
+  steps:
+    - click: "table tbody tr >> nth=1 >> role=checkbox"
+    - click: "table tbody tr >> nth=2 >> role=checkbox"
+    - wait_for: "role=button[name=/^Investigate 2/]"
+  callouts:
+    - {target: "table tbody tr >> nth=1 >> role=checkbox", side: left}
+    - {target: "role=button[name=/^Investigate 2/]", side: bottom}
+    - {target: "role=button[name='Close'] >> visible=true", side: bottom}
+    - {target: "role=button[name='Suppress'] >> visible=true", side: bottom}
+    - {target: "role=button[name='Reopen'] >> visible=true", side: bottom}
+  alt: "Two alerts selected on the SIEM Alerts page, with Investigate 2, Close, Suppress and Reopen above the table"
+  caption: "Two alerts selected"
+- file: polaris-alert-page.webp
+  route: /console/polaris/alerts/5a1e0000-0000-4000-8000-000000000001
+  wait_for: "role=heading[name='Details']"
+  mocks:
+    - match: "**/api/v1/polaris/siem-alerts/5a1e0000-0000-4000-8000-000000000001*"
+      file: .capture/siem-alert-detail.json
+    - match: "**/api/v1/polaris/indicators*"
+      file: .capture/indicators.json
+  callouts:
+    - {target: "role=link[name='View investigation']", side: bottom}
+    - {target: "role=button[name='Close'] >> visible=true", side: bottom}
+    - {target: "role=button[name='Suppress'] >> visible=true", side: bottom}
+    - {target: ":text-is('Severity, of 100')", side: left}
+    - {target: ":text-is('Write-back') >> nth=0", side: bottom}
+    - {target: ":text-is('Matches 1 confirmed indicator')", side: right}
+    - {target: ":text-is('Rule') >> visible=true", side: right}
+  alt: "An alert page with View investigation, Close and Suppress, the severity and write-back figures, the confirmed indicator banner and the Details section"
+  caption: "An alert"
+- file: polaris-alert-evidence.webp
+  route: /console/polaris/alerts/5a1e0000-0000-4000-8000-000000000001
+  wait_for: "role=heading[name='Details']"
+  mocks:
+    - match: "**/api/v1/polaris/siem-alerts/5a1e0000-0000-4000-8000-000000000001*"
+      file: .capture/siem-alert-detail.json
+    - match: "**/api/v1/polaris/indicators*"
+      file: .capture/indicators.json
+  steps:
+    - scroll: "role=heading[name='Source event']"
+  callouts:
+    - {target: "role=link[name=/fin-ws-114/] >> visible=true", side: right}
+    - {target: "main :text-is('T1003.001')", side: right}
+    - {target: "role=heading[name='Source event']", side: right}
+  alt: "The Entities, MITRE ATT&CK and Source event sections of an alert, with a host, a user and an address to open"
+  caption: "Entities, techniques and the source event"
+
+# Investigations (investigations/README.md)
+- file: polaris-investigations-list.webp
   route: /console/polaris/investigations
-  wait_for: "role=heading[name='Investigations']"
-  alt: "Investigations list with status, verdict, confidence and the number of covered alerts"
-  caption: "Investigations opened for the Atlas alerts."
-- file: polaris-review-queue.png
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/polaris/investigations*"
+      file: .capture/investigations.json
+  callouts:
+    - {target: "[placeholder='Search investigations']", side: bottom}
+    - {target: "role=button[name=/^Opened:/]", side: top}
+    - {target: "role=button[name=/^Status:/]", side: top}
+    - {target: "role=button[name=/^Verdict:/]", side: top}
+    - {target: "main :text-is('LSASS memory access') >> nth=0", side: right}
+  alt: "The Investigations page with the search box, the Opened, Status and Verdict filters and investigations in every status"
+  caption: "Investigations"
+- file: polaris-investigations-bulk.webp
+  route: /console/polaris/investigations
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/polaris/investigations*"
+      file: .capture/investigations.json
+  steps:
+    - click: "table tbody tr >> nth=2 >> role=checkbox"
+    - click: "table tbody tr >> nth=7 >> role=checkbox"
+    - wait_for: "role=button[name=/^Re-investigate 2/]"
+  callouts:
+    - {target: "table tbody tr >> nth=2 >> role=checkbox", side: left}
+    - {target: "role=button[name=/^Re-investigate 2/]", side: bottom}
+    - {target: "role=button[name='Approve reviews']", side: bottom}
+  alt: "Two investigations selected, with Re-investigate 2 and Approve reviews above the table"
+  caption: "Two investigations selected"
+
+# Read an investigation, Ask Polaris, Export (investigations/*.md). A real escalated investigation.
+- file: polaris-investigation-page.webp
+  route: /console/polaris/investigations/2a2b5074-5063-410e-8a0f-ee85475e54bf
+  wait_for: "role=heading[name='Verdict & summary']"
+  callouts:
+    - {target: "role=button[name='Export report']", side: left}
+    - {target: "main :text-is('Ran on the Control Plane')", side: bottom}
+    - {target: "main :text-is('Total time')", side: bottom}
+    - {target: "main :text-is('Severity assessment')", side: bottom}
+    - {target: "main :text-is('Correlated alerts') >> nth=0", side: bottom}
+    - {target: "main [data-slot='section-menu']", side: bottom}
+    - {target: "main :text-is('Recommended actions')", side: right}
+    - {target: "main :text-is('Was this verdict right?')", side: bottom}
+  alt: "An escalated investigation with Export report, where it ran, its time, confidence, severity, correlated alerts and tokens, the page sections, the verdict summary, the recommended actions and the feedback buttons"
+  caption: "An investigation"
+- file: polaris-investigation-feedback.webp
+  route: /console/polaris/investigations/2a2b5074-5063-410e-8a0f-ee85475e54bf
+  wait_for: "role=heading[name='Verdict & summary']"
+  steps:
+    - click: "role=button[name=/^Disagree/]"
+    - wait_for: "[placeholder='Why is this verdict wrong? (required)']"
+  callouts:
+    - {target: "role=button[name=/^Agree/]", side: bottom}
+    - {target: "[placeholder='Why is this verdict wrong? (required)']", side: bottom}
+    - {target: "role=button[name='Submit']", side: bottom}
+    - {target: "role=button[name='Cancel']", side: bottom}
+  alt: "The feedback line of an investigation with Agree, and the Disagree box open asking why the verdict is wrong, with Submit and Cancel"
+  caption: "Say whether the verdict was right"
+- file: polaris-investigation-ask.webp
+  route: /console/polaris/investigations/2a2b5074-5063-410e-8a0f-ee85475e54bf
+  wait_for: "role=heading[name='Verdict & summary']"
+  steps:
+    - scroll: "role=heading[name='Ask Polaris']"
+    - fill: ["role=textbox[name='Ask Polaris a question about this investigation']", "Which host ran the download commands?"]
+  callouts:
+    - {target: "main :text-is('Ask Polaris') >> visible=true >> nth=0", side: left}
+    - {target: "role=button[name='Ask']", side: bottom}
+  alt: "The Ask Polaris section of an investigation with a question typed in the box and the Ask button"
+  caption: "Ask Polaris"
+- file: polaris-investigation-export.webp
+  route: /console/polaris/investigations/2a2b5074-5063-410e-8a0f-ee85475e54bf
+  wait_for: "role=heading[name='Verdict & summary']"
+  steps:
+    - click: "role=button[name='Export report']"
+    - wait_for: "role=menuitem[name='OCSF (JSON)']"
+  callouts:
+    - {target: "role=button[name='Export report'][include-hidden]", side: left}
+    - {target: ":text-is('Report standard (print / PDF)')", side: left}
+    - {target: ":text-is('Machine-readable')", side: left}
+  alt: "The Export report menu of an investigation with the report standards for print or PDF and the OCSF and STIX 2.1 files"
+  caption: "The Export report menu"
+- file: polaris-investigation-timeline.webp
+  route: /console/polaris/investigations/2a2b5074-5063-410e-8a0f-ee85475e54bf
+  wait_for: "role=heading[name='Verdict & summary']"
+  mocks:
+    - match: "**/api/v1/polaris/investigations/2a2b5074-5063-410e-8a0f-ee85475e54bf/steps*"
+      file: .capture/investigation-timeline-steps.json
+  steps:
+    - wait_for: "main :text-is('Tool: siem_query')"
+    - scroll: "main :text-is('Tool: siem_query')"
+  callouts:
+    - {target: "main :text-is('Executed query') >> nth=0", side: left}
+    - {target: "role=link[name=/Open result in Discover/] >> nth=0", side: left}
+    - {target: "main :text('matching event') >> nth=0", side: top}
+  alt: "A search step on the Reasoning timeline of an investigation with the executed query, Open result in Discover and the number of matching events"
+  caption: "The Reasoning timeline"
+- file: polaris-investigation-statistics.webp
+  route: /console/polaris/investigations/2a2b5074-5063-410e-8a0f-ee85475e54bf
+  wait_for: "role=heading[name='Verdict & summary']"
+  steps:
+    - scroll: "role=heading[name='Statistics']"
+  callouts:
+    - {target: "main :text-is('Time to first model response') >> xpath=..", side: right}
+    - {target: "main :text-is('LLM rounds') >> nth=-1 >> xpath=..", side: right}
+    - {target: "role=group[name='Run statistics']", side: right}
+  alt: "The Statistics section of an investigation with the model and tool times, the rounds and attempts, and the Time in each state, Tool executions and Per tool views"
+  caption: "Statistics"
+- file: polaris-investigation-links.webp
+  route: /console/polaris/investigations/2a2b5074-5063-410e-8a0f-ee85475e54bf
+  wait_for: "role=heading[name='Verdict & summary']"
+  steps:
+    - scroll: "role=heading[name='Linked alerts and investigations']"
+  callouts:
+    - {target: "role=group[name='Linked alerts and investigations']", side: right}
+    - {target: "role=button[name=/^Class:/] >> nth=0", side: top}
+    - {target: "main th:has-text('Why linked') >> nth=0", side: top}
+  alt: "The Linked alerts and investigations section with the Correlated alerts and Related investigations views, the Class filter and why each alert is linked"
+  caption: "Linked alerts and investigations"
+
+# Review Queue (review-queue/*.md). A real investigation awaiting review.
+- file: polaris-review-queue.webp
   route: /console/polaris/review
-  wait_for: "role=heading[name='Review Queue']"
-  alt: "Review Queue listing investigations awaiting review with their age, AI verdict, confidence and alert count"
-  caption: "Investigations awaiting an analyst decision."
-- file: polaris-indicators.png
+  wait_for: "table tbody tr"
+  callouts:
+    - {target: "[placeholder='Search the queue']", side: top}
+    - {target: "main button:has-text('AI verdict'):has-text('All')", side: top}
+    - {target: "main th:has-text('Age')", side: bottom}
+  alt: "The Review Queue listing the investigations that wait for a decision, with their AI verdict, confidence, alerts and age"
+  caption: "The Review Queue"
+- file: polaris-review-decision.webp
+  route: /console/polaris/investigations/76e21245-33ca-4e15-9dca-a27c8c5f9613
+  wait_for: "role=heading[name='Verdict & summary']"
+  steps:
+    - scroll: "role=heading[name='Verdict & summary']"
+  callouts:
+    - {target: "main :text-is('Human review required: the conclusion applies only after your decision.')", side: right}
+    - {target: "role=button[name='Approve conclusion']", side: left}
+    - {target: "role=button[name='Override verdict']", side: bottom}
+    - {target: "role=button[name='Send back for a fresh run']", side: bottom}
+  alt: "An investigation awaiting review with its verdict summary and the Approve conclusion, Override verdict and Send back for a fresh run buttons"
+  caption: "Decide on a conclusion"
+- file: polaris-review-override.webp
+  route: /console/polaris/investigations/76e21245-33ca-4e15-9dca-a27c8c5f9613
+  wait_for: "role=heading[name='Verdict & summary']"
+  steps:
+    - scroll: "role=heading[name='Verdict & summary']"
+    - click: "role=button[name='Override verdict']"
+    - wait_for: "role=button[name='Apply override']"
+  callouts:
+    - {target: "role=combobox[name='Effective verdict']", side: left}
+    - {target: "role=textbox[name='Review note']", side: bottom}
+    - {target: "role=button[name='Apply override']", side: bottom}
+  alt: "The Override verdict form of an investigation awaiting review, with the verdict list, the note box and Apply override"
+  caption: "Override the verdict"
+- file: polaris-review-send-back.webp
+  route: /console/polaris/investigations/76e21245-33ca-4e15-9dca-a27c8c5f9613
+  wait_for: "role=heading[name='Verdict & summary']"
+  steps:
+    - scroll: "role=heading[name='Verdict & summary']"
+    - click: "role=button[name='Send back for a fresh run']"
+    - wait_for: "role=textbox[name='Guidance for the fresh run']"
+  callouts:
+    - {target: "role=textbox[name='Guidance for the fresh run']", side: bottom}
+    - {target: "role=button[name='Send back']", side: bottom}
+  alt: "The Send back for a fresh run form of an investigation awaiting review, with the guidance box and the Send back button"
+  caption: "Send it back with guidance"
+
+# Indicators (indicators/README.md). The stack has no confirmed indicators yet.
+- file: polaris-indicators.webp
   route: /console/polaris/indicators
-  wait_for: "text=Confirmed signal ledger"
-  alt: "Confirmed Indicators ledger with kind, indicator, maximum severity, confirming investigations, open matches and last seen"
-  caption: "The Confirmed signal ledger."
-- file: polaris-entities.png
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/polaris/indicators*"
+      file: .capture/indicators.json
+  callouts:
+    - {target: "[placeholder='Search indicators']", side: top}
+    - {target: "main >> role=link[name='198.51.100.23']", side: right}
+    - {target: "main :text-is('3 investigations') >> nth=0", side: left}
+    - {target: "main :text-is('2 open') >> nth=0", side: left}
+  alt: "The Confirmed Indicators page listing addresses, a file hash, a domain and a web address that investigations confirmed, with the investigations that confirmed them and their open alerts"
+  caption: "Confirmed Indicators"
+
+# Entities (entities/README.md). The Atlas connector names no entities, so the index and the entity page are answered here.
+- file: polaris-entities.webp
   route: /console/polaris/entities
-  wait_for: "role=heading[name='Entities']"
-  alt: "Entities index listing users, hosts and IP addresses named by alerts, with alert counts, open alerts and maximum severity"
-  caption: "Entities extracted from the connected alerts."
-- file: polaris-threat-intel.png
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/polaris/entities/search*"
+      file: .capture/entities-search.json
+  callouts:
+    - {target: "[placeholder='Search value or kind']", side: bottom}
+    - {target: "role=button[name=/^Kind:/]", side: top}
+    - {target: "role=button[name=/^Max severity:/]", side: top}
+    - {target: "role=button[name=/^Open alerts:/]", side: top}
+    - {target: "role=button[name=/^Last seen:/]", side: top}
+    - {target: "main >> role=link[name='fin-ws-114']", side: bottom}
+  alt: "The Entities page with the search box, the Kind, Max severity, Open alerts and Last seen filters and the hosts, users, addresses and files named by alerts"
+  caption: "Entities"
+- file: polaris-entity-page.webp
+  route: /console/polaris/entities?value=fin-ws-114&kind=host
+  wait_for: "role=heading[name='Alerts']"
+  mocks:
+    - match: "**/api/v1/polaris/entities/related*"
+      file: .capture/entity-related.json
+    - match: "**/api/v1/polaris/entities*"
+      file: .capture/entity-risk.json
+  callouts:
+    - {target: "main :text-is('critical risk')", side: right}
+    - {target: "main :text-is('Open now')", side: top}
+    - {target: "main :text-is('Confirmed true positives')", side: top}
+    - {target: "main :text-is('Every alert that names it')", side: right}
+    - {target: "main :text-is('LSASS memory access') >> nth=0", side: left}
+  alt: "The page of the host fin-ws-114 with its risk, its alert counts and the alerts that name it"
+  caption: "An entity"
+- file: polaris-entity-related.webp
+  route: /console/polaris/entities?value=fin-ws-114&kind=host
+  wait_for: "role=heading[name='Alerts']"
+  mocks:
+    - match: "**/api/v1/polaris/entities/related*"
+      file: .capture/entity-related.json
+    - match: "**/api/v1/polaris/entities*"
+      file: .capture/entity-risk.json
+  steps:
+    - scroll: "role=heading[name='Related entities']"
+  callouts:
+    - {target: "main :text-is('What appears in the same alerts as fin-ws-114')", side: right}
+    - {target: "main th:has-text('Overlapping alerts')", side: bottom}
+    - {target: "main th:has-text('The overlap (sample)')", side: top}
+  alt: "The Related entities section of a host page, listing the user, addresses and process that appear in the same alerts"
+  caption: "Related entities"
+
+# Threat Intel (threat-intel/*.md). The stack runs in Forecast mode; the local mode is answered here.
+- file: polaris-intel.webp
   route: /console/polaris/intel
-  wait_for: "role=heading[name='Threat Intel']"
-  alt: "Threat Intel list of indicators with type, value, severity, confidence, source, status and expiry"
-  caption: "Threat Intel indicators that investigations check."
-- file: polaris-attack-coverage.png
+  wait_for: "table tbody tr"
+  callouts:
+    - {target: "main :text-is('Managed by Forecast')", side: right}
+    - {target: "role=link[name='Open Forecast']", side: left}
+    - {target: "[placeholder='Search indicators']", side: bottom}
+    - {target: "role=button[name=/^Type:/]", side: top}
+    - {target: "role=button[name=/^Status:/]", side: bottom}
+  alt: "The Threat Intel page managed by Forecast, with the Managed by Forecast banner, Open Forecast, the search box and the Type and Status filters"
+  caption: "Threat Intel managed by Forecast"
+- file: polaris-intel-local.webp
+  route: /console/polaris/intel
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/polaris/settings"
+      file: .capture/settings-local.json
+    - match: "**/api/v1/polaris/intel*"
+      file: .capture/intel-local.json
+  callouts:
+    - {target: "role=button[name='Import CSV']", side: left}
+    - {target: "role=button[name='Add indicator']", side: bottom}
+    - {target: "main th:has-text('Source')", side: top}
+    - {target: "main th:has-text('Expires')", side: top}
+    - {target: "role=button[name='Revoke'] >> nth=-1", side: bottom}
+  alt: "The Threat Intel page in local mode with Import CSV, Add indicator and indicators added by analysts, with their source, expiry and the Revoke button"
+  caption: "Threat Intel managed by analysts"
+- file: polaris-intel-add.webp
+  route: /console/polaris/intel
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/polaris/settings"
+      file: .capture/settings-local.json
+    - match: "**/api/v1/polaris/intel*"
+      file: .capture/intel-local.json
+  steps:
+    - click: "role=button[name='Add indicator']"
+    - wait_for: "[id='intel-value']"
+    - fill: ["[id='intel-value']", "203.0.113.9"]
+  callouts:
+    - {target: "[id='intel-type']", side: left}
+    - {target: "[id='intel-value']", side: bottom}
+    - {target: "[id='intel-sev']", side: left}
+    - {target: "[id='intel-conf']", side: bottom}
+    - {target: "[id='intel-desc']", side: left}
+    - {target: "[id='intel-until']", side: bottom}
+    - {target: "role=button[name='Publish indicator']", side: top}
+  alt: "The Add indicator sheet with the type, value, severity, confidence, description and expiry fields and the Publish indicator button"
+  caption: "Add indicator"
+- file: polaris-intel-import.webp
+  route: /console/polaris/intel
+  wait_for: "table tbody tr"
+  mocks:
+    - match: "**/api/v1/polaris/settings"
+      file: .capture/settings-local.json
+    - match: "**/api/v1/polaris/intel*"
+      file: .capture/intel-local.json
+  steps:
+    - click: "role=button[name='Import CSV']"
+    - wait_for: "role=textbox[name='CSV content']"
+    - fill: ["role=textbox[name='CSV content']", "ip,203.0.113.9,high,80,C2 beacon\ndomain,update-check.example.net,medium,60,Phishing landing page\nhash,44d88612fea8a8f36de82e1278abb02f,high,90,Known loader"]
+  callouts:
+    - {target: "role=textbox[name='CSV content']", side: bottom}
+    - {target: "role=button[name='Import']", side: top}
+  alt: "The Import indicators sheet with three indicators typed one a line and the Import button"
+  caption: "Import indicators"
+
+# ATT&CK Coverage (attack-coverage/README.md). Real techniques from the Atlas alerts.
+- file: polaris-attack.webp
   route: /console/polaris/mitre
-  wait_for: "role=heading[name='ATT&CK Coverage']"
-  alt: "ATT&CK Coverage table with techniques, confirmed counts, alert counts, maximum severity and last seen"
-  caption: "Techniques mapped on the Atlas alerts."
-- file: polaris-siem-connectors.png
+  wait_for: "table tbody tr"
+  callouts:
+    - {target: "[placeholder='Search techniques']", side: top}
+    - {target: "role=button[name=/^Confirmed:/]", side: top}
+    - {target: "role=button[name=/^Last seen:/]", side: top}
+    - {target: "main >> role=link[name=/T1059.001/]", side: right}
+    - {target: "main :text-is('1 confirmed') >> nth=0", side: right}
+  alt: "The ATT&CK Coverage page listing techniques with their confirmed alerts, alert count, maximum severity and last sighting"
+  caption: "ATT&CK Coverage"
+
+# SIEM Connectors (siem-connectors/README.md). The stack's real Atlas connector, opened only.
+- file: polaris-connectors.webp
   route: /console/polaris/connectors
-  wait_for: "text=Your connectors"
-  alt: "SIEM Connectors list with the Atlas connector, its kind, state, health and alerts fetched"
-  caption: "The Atlas connector configured on the local stack."
-- file: polaris-marketplace.png
+  wait_for: "table tbody tr"
+  callouts:
+    - {target: "[placeholder='Search connectors']", side: top}
+    - {target: "role=button[name=/^Kind:/]", side: top}
+    - {target: "role=button[name=/^State:/]", side: top}
+    - {target: "role=button[name=/^Health:/]", side: top}
+    - {target: "role=link[name='Browse marketplace']", side: top}
+    - {target: "main :text-is('PolarStrike Atlas (local Control Plane)')", side: right}
+  alt: "The SIEM Connectors page with the search box, the Kind, State and Health filters, Browse marketplace and the Atlas connector with its health and the alerts it fetched"
+  caption: "SIEM Connectors"
+- file: polaris-connector-drawer.webp
+  route: /console/polaris/connectors
+  wait_for: "table tbody tr"
+  steps:
+    - click: "main :text-is('PolarStrike Atlas (local Control Plane)')"
+    - wait_for: "role=dialog >> :text-is('Poll history')"
+  callouts:
+    - {target: "role=dialog >> :text-is('Health') >> nth=0", side: left}
+    - {target: "role=dialog >> :text-is('Configuration') >> nth=0", side: left}
+    - {target: "role=button[name='More actions']", side: left}
+    - {target: "role=dialog >> role=button[name='Edit']", side: top}
+  alt: "The panel of the Atlas connector with its health, its configuration, and the More actions and Edit buttons"
+  caption: "A connector"
+- file: polaris-connector-polls.webp
+  route: /console/polaris/connectors
+  wait_for: "table tbody tr"
+  steps:
+    - click: "main :text-is('PolarStrike Atlas (local Control Plane)')"
+    - wait_for: "role=dialog >> :text-is('Poll history')"
+    - wait_for: "role=dialog >> table tbody tr"
+    - scroll: "role=dialog >> :text-is('Poll history') >> nth=0"
+  callouts:
+    - {target: "role=dialog >> :text-is('Poll history') >> nth=0", side: left}
+    - {target: "role=dialog >> [placeholder='Search polls']", side: left}
+    - {target: "role=dialog >> role=button[name=/^Status:/]", side: top}
+    - {target: "role=dialog >> role=button[name=/^When:/]", side: top}
+    - {target: "role=dialog >> table tbody tr >> nth=0", side: left}
+  alt: "The Poll history of the Atlas connector with the search box, the Status and When filters and one row for each poll with its time, its status and the new alerts it brought in"
+  caption: "Poll history"
+- file: polaris-connector-actions.webp
+  route: /console/polaris/connectors
+  wait_for: "table tbody tr"
+  steps:
+    - click: "main :text-is('PolarStrike Atlas (local Control Plane)')"
+    - wait_for: "role=dialog >> :text-is('Poll history')"
+    - click: "role=button[name='More actions']"
+    - wait_for: "role=menuitem[name='Test connection']"
+  callouts:
+    - {target: "role=menuitem[name='Test connection']", side: left}
+    - {target: "role=menuitem[name='Poll now']", side: left}
+    - {target: "role=menuitem[name='Pause']", side: left}
+    - {target: "role=menuitem[name='Delete']", side: left}
+  alt: "The More actions menu of a connector with Test connection, Poll now, Pause and Delete"
+  caption: "More actions"
+
+# Marketplace (marketplace/*.md, siem-connectors/connect-*.md). Opened only: nothing is connected or saved.
+- file: polaris-marketplace.webp
   route: /console/polaris/connectors/marketplace
-  wait_for: "text=Build custom"
-  alt: "Marketplace with native, built-in and custom SIEM connector cards"
-  caption: "Connector kinds available in the Marketplace."
-- file: polaris-investigation-fabric.png
+  wait_for: "role=link[name='Open PolarStrike Atlas']"
+  callouts:
+    - {target: "main :text-is('SIEM') >> nth=0", side: right}
+    - {target: "main [placeholder='Search connectors']", side: bottom}
+    - {target: "role=button[name='Build custom'] >> nth=0", side: top}
+    - {target: "main :text-is('1 connected') >> nth=0", side: right}
+    - {target: "role=link[name='Open PolarStrike Atlas'] >> nth=0", side: right}
+  alt: "The connector Marketplace with the categories, the search box, Build custom and the connector cards, one of them connected"
+  caption: "Marketplace"
+- file: polaris-catalog-atlas.webp
+  route: /console/polaris/connectors/catalog/atlas
+  wait_for: ":text-is('What this connector does')"
+  callouts:
+    - {target: "main :text-is('Native connector') >> nth=0", side: right}
+    - {target: "main :text-is('2-way') >> nth=0", side: right}
+    - {target: "main :text-is('What this connector does')", side: right}
+    - {target: "main >> role=button[name='Connect']", side: left}
+  alt: "The PolarStrike Atlas page of the Marketplace with Connect, its source and alert sync, and what the connector does"
+  caption: "The Atlas connector in the Marketplace"
+- file: polaris-connect-atlas.webp
+  route: /console/polaris/connectors/catalog/atlas
+  wait_for: ":text-is('What this connector does')"
+  steps:
+    - click: "main >> role=button[name='Connect']"
+    - wait_for: "[id='conn-name']"
+  callouts:
+    - {target: "[id='conn-name']", side: top}
+    - {target: "[id='conn-url']", side: top}
+    - {target: "role=dialog >> :text-is('Select a stored secret') >> nth=0", side: right}
+    - {target: "[id='conn-interval']", side: bottom}
+    - {target: "[id='conn-lookback']", side: top}
+    - {target: "role=checkbox[name='Allow private-network target']", side: left}
+    - {target: "role=dialog >> role=button[name='Connect']", side: top}
+  alt: "The Connect PolarStrike Atlas sheet with the name, the Control Plane address, the credential, the poll interval, the initial backfill and the private network option"
+  caption: "Connect PolarStrike Atlas"
+- file: polaris-catalog-elastic.webp
+  route: /console/polaris/connectors/catalog/elastic
+  wait_for: ":text-is('What this connector does')"
+  callouts:
+    - {target: "main :text-is('Built-in template') >> nth=0", side: right}
+    - {target: "main :text-is('2-way') >> nth=0", side: right}
+    - {target: "main :text-is('What this connector does')", side: right}
+    - {target: "main >> role=button[name='Connect']", side: left}
+  alt: "The Elastic Security page of the Marketplace with Connect, its source, its alert sync and what the connector does"
+  caption: "A SIEM connector in the Marketplace"
+- file: polaris-connect-siem.webp
+  route: /console/polaris/connectors/catalog/elastic
+  wait_for: ":text-is('What this connector does')"
+  steps:
+    - click: "main >> role=button[name='Connect']"
+    - wait_for: "[id='conn-name']"
+  callouts:
+    - {target: "[id='conn-name']", side: top}
+    - {target: "[id='conn-url']", side: top}
+    - {target: "role=dialog >> :text-is('Select a stored secret') >> nth=0", side: right}
+    - {target: "[id='conn-interval']", side: bottom}
+    - {target: "[id='conn-lookback']", side: top}
+    - {target: "role=checkbox[name='Allow private-network target']", side: left}
+    - {target: "role=checkbox[name='Skip TLS certificate verification (self-signed SIEM)']", side: left}
+    - {target: "role=dialog >> role=button[name='Connect']", side: top}
+  alt: "The Connect Elastic Security sheet with the name, the base URL, the credential, the poll interval, the initial backfill, the private network and certificate options and the Connect button"
+  caption: "Connect a SIEM"
+- file: polaris-builder.webp
+  route: /console/polaris/connectors/marketplace
+  wait_for: "role=link[name='Open PolarStrike Atlas']"
+  steps:
+    - click: "role=button[name='Build custom'] >> nth=0"
+    - wait_for: "[id='cb-kind']"
+  callouts:
+    - {target: "[id='cb-kind']", side: bottom}
+    - {target: "[id='cb-display-name']", side: bottom}
+    - {target: "[id='cb-auth-scheme']", side: bottom}
+    - {target: "[id='cb-path']", side: bottom}
+    - {target: "[id='cb-records-path']", side: bottom}
+    - {target: "[id='cb-time-field']", side: bottom}
+  alt: "The Build a custom connector sheet with the Identity, Authentication and Fetch sections"
+  caption: "Build a custom connector"
+- file: polaris-builder-mapping.webp
+  route: /console/polaris/connectors/marketplace
+  wait_for: "role=link[name='Open PolarStrike Atlas']"
+  steps:
+    - click: "role=button[name='Build custom'] >> nth=0"
+    - wait_for: "[id='cb-kind']"
+    - scroll: "[id='cb-sev-kind']"
+  callouts:
+    - {target: "[id='cb-external-id']", side: top}
+    - {target: "[id='cb-title']", side: top}
+    - {target: "[id='cb-sev-kind']", side: left}
+    - {target: "role=button[name='Add entity']", side: left}
+  alt: "The Field mapping section of the Build a custom connector sheet with the id, title and rule fields, the severity strategy and the entities"
+  caption: "Map the SIEM's fields"
+
+# Investigation Fabric (investigation-fabric/*.md). Opened only.
+- file: polaris-fabric.webp
   route: /console/polaris/infrastructure/nodes
-  wait_for: "role=heading[name='Investigation Fabric']"
-  alt: "Investigation Fabric page with the local execution control for the Control Plane server"
-  caption: "The Investigation Fabric with local execution on the Control Plane."
-- file: polaris-settings.png
+  wait_for: "role=button[name=/^(Disable|Enable) local execution$/]"
+  mocks:
+    - match: "**/api/v1/nodes"
+      file: .capture/fabric-nodes.json
+    - match: "**/api/v1/polaris/topology/server"
+      file: .capture/fabric-server.json
+  callouts:
+    - {target: "role=link[name='Node Policies']", side: left}
+    - {target: "main :text-is('Nodes healthy')", side: bottom}
+    - {target: "main :text-matches('^(Runs work|Stays out)$')", side: right}
+    - {target: "main :text-matches('^What the work is for')", side: right}
+  alt: "The Investigation Fabric page with Node Policies, the Node health figures, whether the Control Plane runs investigations and the topology"
+  caption: "Investigation Fabric"
+- file: polaris-fabric-control-plane.webp
+  route: /console/polaris/infrastructure/nodes
+  wait_for: "role=button[name=/^(Disable|Enable) local execution$/]"
+  mocks:
+    - match: "**/api/v1/nodes"
+      file: .capture/fabric-nodes.json
+    - match: "**/api/v1/polaris/topology/server"
+      file: .capture/fabric-server.json
+  steps:
+    - scroll: "main :text-is('Topology')"
+  callouts:
+    - {target: "main :text('Local execution is')", side: right}
+    - {target: "role=button[name=/^(Disable|Enable) local execution$/]", side: left}
+    - {target: "main select >> nth=0", side: bottom}
+  alt: "The Control Plane panel of the Investigation Fabric with the local execution status, the button that turns it off and the Control Plane Node Policy list"
+  caption: "Whether the Control Plane runs investigations"
+
+# Settings (settings/*.md). The page asks the model a question when it opens: that call is answered here.
+- file: polaris-settings.webp
   route: /console/polaris/settings
-  wait_for: "text=AI SOC Configuration"
-  alt: "AI SOC Configuration page with the AI provider, disposition, threat intelligence, compute, retention, prompt context and environment facts sections"
-  caption: "AI SOC Configuration."
+  wait_for: "role=button[name='Test connection']"
+  mocks:
+    - match: "**/api/v1/polaris/settings/test-llm*"
+      file: .capture/settings-test-llm.json
+  callouts:
+    - {target: "main :text-is('Model in use')", side: bottom}
+    - {target: "main :text-is('Investigation budget') >> nth=0", side: right}
+    - {target: "main :text('Reachable:')", side: right}
+    - {target: "role=button[name='Test connection']", side: left}
+    - {target: "main tbody tr >> nth=0", side: bottom}
+  alt: "Polaris Settings with the summary of the model and the decision thresholds, the list of sections and the Model section with its connection check and pool assignment"
+  caption: "Polaris Settings"
+- file: polaris-settings-pool.webp
+  route: /console/polaris/settings
+  wait_for: "role=button[name='Test connection']"
+  mocks:
+    - match: "**/api/v1/polaris/settings/test-llm*"
+      file: .capture/settings-test-llm.json
+    - match: "**/api/v1/llm-pools*"
+      file: .capture/llm-pools.json
+  steps:
+    - click: "main tbody tr >> nth=0"
+    - wait_for: "[id='polaris-pool']"
+    - click: "label[for='polaris-pool']"
+    - press: "ArrowDown"
+    - wait_for: "role=dialog >> button:has-text('Save assignment')"
+  callouts:
+    - {target: "[id='polaris-pool']", side: bottom}
+    - {target: "[id='polaris-role']", side: bottom}
+    - {target: "role=dialog >> button:has-text('Save assignment')", side: top}
+  alt: "The Polaris pool assignment sheet with the Published pool and Published role lists and the Save assignment button"
+  caption: "Assign the pool Polaris uses"
+- file: polaris-settings-budget.webp
+  route: /console/polaris/settings
+  wait_for: "role=button[name='Test connection']"
+  mocks:
+    - match: "**/api/v1/polaris/settings/test-llm*"
+      file: .capture/settings-test-llm.json
+  steps:
+    - scroll: "role=button[name='Test connection']"
+  callouts:
+    - {target: "[id='s-maxtools']", side: top}
+    - {target: "[id='s-toolbytes']", side: top}
+  alt: "The Investigation budget section of Polaris settings with the searches per investigation and the bytes of each result it reads"
+  caption: "The investigation budget"
+- file: polaris-settings-disposition.webp
+  route: /console/polaris/settings
+  wait_for: "role=button[name='Test connection']"
+  mocks:
+    - match: "**/api/v1/polaris/settings/test-llm*"
+      file: .capture/settings-test-llm.json
+  steps:
+    - scroll: "[id='s-maxtools']"
+  callouts:
+    - {target: "main >> role=switch[name='Close benign verdicts automatically']", side: bottom}
+    - {target: "[id='s-acc']", side: bottom}
+    - {target: "[id='s-esc']", side: bottom}
+    - {target: "[id='s-queue-order']", side: bottom}
+    - {target: "[id='s-concurrency']", side: top}
+  alt: "The Disposition section of Polaris settings with the automatic close switch, the confidence to close and to escalate, the queue order and the number of investigations at once"
+  caption: "Disposition"
+- file: polaris-settings-running.webp
+  route: /console/polaris/settings
+  wait_for: "role=button[name='Test connection']"
+  mocks:
+    - match: "**/api/v1/polaris/settings/test-llm*"
+      file: .capture/settings-test-llm.json
+  steps:
+    - scroll: "[id='s-concurrency']"
+  callouts:
+    - {target: "[id='s-cti-mode']", side: right}
+    - {target: "[id='s-compute']", side: right}
+  alt: "The Threat intelligence, Compute and Retention and polling sections of Polaris settings"
+  caption: "Threat intelligence, Compute, and Retention and polling"
+- file: polaris-settings-context.webp
+  route: /console/polaris/settings
+  wait_for: "role=button[name='Test connection']"
+  mocks:
+    - match: "**/api/v1/polaris/settings/test-llm*"
+      file: .capture/settings-test-llm.json
+    - match: "**/api/v1/polaris/settings/prompt-versions*"
+      file: .capture/settings-prompt-versions.json
+    - match: "**/api/v1/polaris/settings"
+      file: .capture/settings-context.json
+    - match: "**/api/v1/polaris/memory*"
+      file: .capture/memory.json
+  steps:
+    - scroll: "[id='s-ad']"
+  callouts:
+    - {target: "role=textbox[name='Site context']", side: right}
+    - {target: "main :text-is('Earlier versions') >> nth=0", side: left}
+  alt: "The Site context section of Polaris settings with the guidance box and the earlier versions"
+  caption: "Site context"
+- file: polaris-settings-facts.webp
+  route: /console/polaris/settings
+  wait_for: "role=button[name='Test connection']"
+  mocks:
+    - match: "**/api/v1/polaris/settings/test-llm*"
+      file: .capture/settings-test-llm.json
+    - match: "**/api/v1/polaris/memory*"
+      file: .capture/memory.json
+  steps:
+    - scroll: "role=heading[name='Site context']"
+    - click: "main :text-is('10.20.4.17 is the internal vulnerability scanner.')"
+    - wait_for: "role=menuitem[name=/^Delete the fact/]"
+  callouts:
+    - {target: "[placeholder='Search facts']", side: bottom}
+    - {target: "main th:has-text('Added')", side: top}
+    - {target: "role=menuitem[name=/^Delete the fact/]", side: right}
+    - {target: "main button:has-text('Add fact') >> nth=0", side: top}
+  alt: "The Environment facts section of Polaris settings listing facts about scanners, service accounts and build hosts, with the menu of one fact open and Add fact"
+  caption: "Environment facts"
+- file: polaris-settings-add-fact.webp
+  route: /console/polaris/settings
+  wait_for: "role=button[name='Test connection']"
+  mocks:
+    - match: "**/api/v1/polaris/settings/test-llm*"
+      file: .capture/settings-test-llm.json
+    - match: "**/api/v1/polaris/memory*"
+      file: .capture/memory.json
+  steps:
+    - scroll: "[placeholder='Search facts']"
+    - click: "role=button[name='Add fact'] >> nth=0"
+    - wait_for: "role=dialog >> textarea"
+    - fill: ["role=dialog >> textarea", "svc-backup copies the file shares to the backup vault every night at 01:00 UTC."]
+  callouts:
+    - {target: "role=dialog >> textarea", side: bottom}
+    - {target: "role=dialog >> role=button[name='Add fact']", side: top}
+  alt: "The Add environment fact sheet with the fact box and the Add fact button"
+  caption: "Add environment fact"

@@ -1,80 +1,83 @@
 ---
-description: "Understand how a Polaris investigation works: its stages, evidence tools, states, verdicts and disposition."
+description: "How a Polaris investigation works, from triage to verdict and review, and how to find investigations and run them again."
 tags: [Polaris, Investigations]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Investigations
 
-An investigation is Polaris's correlated analysis of an alert: the evidence it gathered, the reasoning it recorded, and the verdict it reached. Triage opens one investigation per alert. Use this view to follow the pipeline, read evidence, ask questions about a conclusion, and export a report.
+An investigation is the work Polaris does on an alert: it gathers evidence with read-only searches, records every step and ends with a verdict, a confidence and recommended actions. Polaris opens one for every alert it brings in. **Investigations** lists them all, so you can follow the pipeline, find a verdict and run an investigation again.
 
-In the Polaris navigation, select **Operations** > **Investigations** (`/console/polaris/investigations`).
-
-<figure><picture><source srcset="../.gitbook/assets/polaris-investigations-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-investigations.png" alt="Investigations list with status, verdict, confidence and the number of covered alerts"></picture><figcaption><p>Investigations opened for the Atlas alerts.</p></figcaption></figure>
+To open it, choose **Operations** in the bar under the top bar, then **Investigations**.
 
 ## How an investigation works
 
-| Stage | What happens |
+1. **Triage.** Every alert gets its own investigation. Investigations wait in a queue and run in the **Order** you choose in [Settings](../settings/configure-the-ai-provider.md#set-what-polaris-decides-on-its-own), by default the most severe first. An alert that names a confirmed indicator moves up.
+2. **Correlate.** Polaris finds the other alerts that share a user, host or other value with this one, or that repeat the same rule within 24 hours, and records why each is linked. Links give context; they never merge investigations.
+3. **Enrich.** Before any AI runs, Polaris adds the rule's history over the last 30 days and the environment facts you recorded.
+4. **AI reasoning loop.** The AI analyst may only read: search Telemetry, look up an entity's risk, the rule's history, your environment facts and the knowledge base. Every search and its result becomes a step on the **Reasoning timeline**. Text inside an alert is treated as evidence, never as an instruction.
+5. **Verdict.** The analyst ends with a verdict, a confidence, a severity and recommended actions. When the model fails or cannot be reached, Polaris never invents a verdict: the investigation waits for a person.
+6. **Disposition.** Polaris escalates a confident true positive, closes a confident benign verdict when you allow it, and sends everything else to the [Review Queue](../review-queue/README.md). See [States and verdicts](../reference/states.md#what-happens-after-a-verdict).
+7. **Review and feedback.** A person approves, overrides or sends back the conclusion, and says whether the verdict was right. That feedback guides later runs of the same rule.
+
+The investigation page explains the same stages under **How an investigation works: every stage, in order** on its **Reasoning timeline**.
+
+## Find an investigation
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-investigations-list-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-investigations-list.webp" alt="The Investigations page with the search box, the Opened, Status and Verdict filters and investigations in every status"></picture><figcaption><p>Investigations</p></figcaption></figure>
+
+1. **Search investigations** finds investigations by title, status or verdict.
+2. **Opened** keeps the investigations opened during the period you choose.
+3. **Status** keeps the investigations in the statuses you choose, for example **Awaiting review**.
+4. **Verdict** keeps one or more verdicts. **No verdict yet** finds the investigations that are still queued or running, or that failed.
+5. **LSASS memory access**, like every title, opens the investigation. See [Read an investigation](read-an-investigation.md).
+
+The table holds these columns:
+
+| Column | What it shows |
 | --- | --- |
-| Triage | One investigation per alert, queued by severity then age. A threat-intel match moves it up the queue. |
-| Correlate | Alerts that share entities or repeat the same behaviour are linked as signal or noise. |
-| Deterministic enrichment | Entities are checked against threat intel, entity risk and environment memory before the model runs. |
-| AI reasoning loop | The model works in a bounded session and may only request read-only evidence tools or conclude. Every tool call and result is a recorded step. Alert content stays inside untrusted fences. |
-| Verdict | The model concludes with a verdict, a confidence and a severity assessment. |
-| Disposition | Confident true positives escalate; confident benign verdicts auto-close when allowed; the rest await review. |
-| Review & feedback | An analyst approves, overrides or sends back, and rates the verdict. |
-| Report | The record exports as a report in several standards. |
+| **Investigation** | The title, taken from the alert. |
+| **Status** | Where the investigation is. See [States and verdicts](../reference/states.md#investigation-statuses). |
+| **Verdict** | The verdict, once there is one. |
+| **Confidence** | How sure the AI analyst is of its verdict, in percent. |
+| **Alerts** | How many alerts the investigation covers. |
+| **Opened** | When it was opened. The table opens sorted by it, newest first. |
 
-### Evidence tools
+The page refreshes every few seconds while any investigation is **Queued** or **Running**.
 
-`alert_details`, `investigation_lookup`, `rule_history`, `entity_risk`, `threat_intel_lookup`, `related_alerts`, `siem_query`, `siem_alerts`, `knowledge_search` and `environment_memory`. The `siem_query` tool runs StrikeQL over Atlas Telemetry (connector `atlas`) or the source platform's language on other connectors, with a lookback of 1 to 8,760 hours (default 24). See [StrikeQL](/docs/strikeql).
+## Run investigations again or approve several
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-investigation-flow-dark.svg" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-investigation-flow.svg" alt="An investigation moves from queued to running to awaiting_review, then to concluded or escalated; it can fail, and Send back for a fresh run returns it to queued."></picture><figcaption><p>Investigation states and the review loop.</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/polaris-investigations-bulk-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-investigations-bulk.webp" alt="Two investigations selected, with Re-investigate 2 and Approve reviews above the table"></picture><figcaption><p>Two investigations selected</p></figcaption></figure>
 
-## What the view shows
+1. **2 selected** appears above the table once you tick the box at the start of a row, and counts the rows you ticked. Tick each investigation you want.
+2. **Re-investigate 2**, with the number you selected, puts each investigation back in the queue for a fresh run, whatever its status. Use it after you fix the model, add environment facts or change the budget. The earlier steps stay on the timeline.
+3. **Approve reviews** approves the AI verdict of every selected investigation that is **Awaiting review**, as if you selected **Approve conclusion** on each. It skips the others and says how many it skipped. It cannot be selected when none of the selected investigations awaits review.
 
-| Element | Content |
+{% hint style="info" %}
+Approve several investigations at once only after you have read them. Each approval makes the verdict final and changes the alert. See [Review an AI verdict](../review-queue/review-a-verdict.md).
+{% endhint %}
+
+## Who can do what
+
+| Action | Permission |
 | --- | --- |
-| Columns | **Opened**, **Investigation**, **Status**, **Verdict**, **Confidence**, **Alerts** |
-| Filters | **Opened**, **Status**, **Verdict**, **Search investigations** |
-| Toolbar | **Approve reviews** for selected investigations awaiting review |
-| Detail sections | **Verdict & summary**, **Ask Polaris**, **Reasoning timeline**, **Statistics**, **Entities**, **Linked alerts and investigations** |
+| See investigations | `polaris_investigations:read` |
+| Re-investigate | `polaris_investigations:manage` |
+| Approve reviews | `polaris_reviews:manage` |
 
-## States and badges
+## If something goes wrong
 
-| Status | Meaning |
-| --- | --- |
-| **Queued** | Waiting for an engine slot. |
-| **Running** | The engine is working the investigation. |
-| **Awaiting review** | Concluded; the conclusion applies only after a human decision. |
-| **Concluded** | Closed with a final verdict. |
-| **Escalated** | A true positive at or above the escalation confidence, handed to the SOC with a notification. |
-| **Failed** | The run could not complete. |
-
-| Verdict | Meaning |
-| --- | --- |
-| **True positive** | Malicious activity confirmed. |
-| **False positive** | The alert fired on activity that is not what the rule describes. |
-| **Benign true positive** | The activity happened and matches the rule, but is sanctioned. |
-| **Inconclusive** | The evidence does not support a decision. |
-
-## Permissions
-
-| Action | Permission | Built-in roles that have it |
+| You see | Why | What to do |
 | --- | --- | --- |
-| View investigations, Ask Polaris | `polaris_investigations:read` (**Polaris Investigations Read**) | `super_admin`, `realm_owner`, `security_admin`, `security_analyst`, `auditor` |
-| Rerun, escalate, give feedback | `polaris_investigations:manage` (**Polaris Investigations Manage**) | `super_admin`, `realm_owner`, `security_admin`, `security_analyst` |
-| Approve, override, send back | `polaris_reviews:manage` (**Polaris Reviews Manage**) | `super_admin`, `realm_owner`, `security_admin`, `security_analyst` |
+| **No investigations** | No alert has come in yet. | Connect a SIEM. See [SIEM Connectors](../siem-connectors/README.md). |
+| Investigations stay **Queued** | Nothing runs investigations, or every slot is busy. | Check **At once** and **Runs on** in [Settings](../settings/README.md), and the [Investigation Fabric](../investigation-fabric/README.md). |
+| Many investigations end **Inconclusive** with a low confidence | The model could not find enough evidence, or cannot reach your Telemetry. | Read a few timelines. Add environment facts, or raise **Searches per investigation**. |
+| A message says some approvals **failed** | Someone decided on those investigations first, or they changed. | Reload the page and open them one by one. |
 
-## Tasks
+## Next steps
 
 - [Read an investigation](read-an-investigation.md)
+- [Review an AI verdict](../review-queue/review-a-verdict.md)
 - [Ask Polaris about an investigation](ask-polaris.md)
 - [Export an investigation report](export-a-report.md)
-
-## Related
-
-- [Review Queue](../review-queue/README.md)
-- [Settings](../settings/README.md)
-- [Investigation and alert states](../reference/states.md)

@@ -1,63 +1,56 @@
 ---
-description: "How Polaris works with Atlas and Forecast: Atlas alerts into Polaris investigations, StrikeQL evidence over Atlas Telemetry, Forecast-managed threat intel, and executor Nodes on the composed Node."
+description: "How Polaris works with Atlas and Forecast: Atlas alerts become Polaris investigations, investigations search Atlas Telemetry, Forecast can manage threat indicators, and executor Nodes run beside other products' roles."
 tags: [Polaris, Atlas, Forecast, Integration]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Working with other products
 
-Polaris shares the platform with Atlas and Forecast. Four features cross product boundaries: the Atlas SIEM connector, StrikeQL evidence searches over Atlas Telemetry, threat intel managed by Forecast, and the composed Node that runs the Polaris `executor` role next to other products' roles.
+Polaris shares the platform with the other PolarStrike products. Four things cross product lines: Atlas alerts flow into Polaris, investigations search Atlas Telemetry for evidence, Forecast can manage the threat indicators investigations check, and an executor Node can run beside other products' roles on the same Node.
 
-<figure><picture><source srcset=".gitbook/assets/polaris-cross-product-dark.svg" media="(prefers-color-scheme: dark)"><img src=".gitbook/assets/polaris-cross-product.svg" alt="Atlas alerts flow into Polaris through the atlas connector and triage status flows back; investigation steps run StrikeQL over Atlas Telemetry and open results in Discover; Forecast manages the threat indicators Polaris investigations check."></picture><figcaption><p>Cross-product flows of Polaris.</p></figcaption></figure>
+1. **Atlas alert.** An Atlas Detection Rule raises an alert in Atlas.
+2. **Polaris pulls it.** The Atlas connector asks Atlas for new alerts on its poll interval.
+3. **Investigates.** Polaris opens an investigation, which searches Atlas Telemetry for evidence and reaches a verdict.
+4. **Status goes back.** When the alert changes in Polaris, Polaris sets the status of the Atlas alert to match.
 
-## Atlas alerts into Polaris investigations
+| You want to | Read |
+| --- | --- |
+| Bring Atlas alerts into Polaris | [Atlas alerts become investigations](#atlas-alerts-become-investigations) |
+| Know how investigations use Atlas Telemetry | [Investigations search Atlas Telemetry](#investigations-search-atlas-telemetry) |
+| Let Forecast manage threat indicators | [Forecast manages threat indicators](#forecast-manages-threat-indicators) |
+| Run investigations on a Node that does other work | [Executor Nodes beside other roles](#executor-nodes-beside-other-roles) |
 
-**What flows**: the alerts that Atlas Detection Rules raise flow into Polaris SIEM Alerts; Polaris opens one investigation per alert; the triage status flows back to the Atlas alert (`open`, `acknowledged` or `closed`).
+## Atlas alerts become investigations
 
-**Where it appears**: **Connect** > **SIEM Connectors** (connector kind `atlas`, display name **PolarStrike Atlas**); **Operations** > **SIEM Alerts** with the Atlas rule name, for example **Brute force against a single account**; the Atlas alert's status in Atlas.
+- **What crosses:** every alert an Atlas Detection Rule raises becomes a Polaris alert with its own investigation. Your decision goes back to the Atlas alert as **Open**, **Acknowledged** or **Closed**.
+- **Where you see it:** **SIEM Connectors** lists the **PolarStrike Atlas** connector; **SIEM Alerts** lists the alerts with **Atlas** as their source; in Atlas, each alert's status follows the Polaris decision.
+- **What it needs:** Polaris and Atlas licenses, an API key with the **Polaris Atlas connector key** preset stored as a secret, and `polaris_connectors:manage`.
+- **How:** [Connect Atlas to Polaris](siem-connectors/connect-atlas.md).
 
-**What it needs**: Polaris and Atlas licenses; an API key with the **Polaris Atlas connector** preset (`internal:alerts:read`, `internal:alerts:write`) stored as a secret; `polaris_connectors:manage`.
+## Investigations search Atlas Telemetry
 
-**Steps**: follow [Connect Atlas to Polaris](siem-connectors/connect-atlas.md).
+- **What crosses:** while it investigates, the AI analyst searches Atlas Telemetry with StrikeQL to confirm or rule out the alert. It only reads.
+- **Where you see it:** on the investigation's **Reasoning timeline**, each search shows its query and how many events matched, with **Open result in Discover** to see the events in Atlas.
+- **What it needs:** Atlas with an Indexer that holds the Telemetry, and `discover:read` to open the results. Without Telemetry, the search reports that it cannot run and the analyst concludes from the rest of the evidence.
+- **Read more:** [Read an investigation](investigations/read-an-investigation.md#follow-the-reasoning-timeline) and [StrikeQL](/docs/strikeql/README.md).
 
-## StrikeQL evidence over Atlas Telemetry
+## Forecast manages threat indicators
 
-**What flows**: during the AI reasoning loop the `siem_query` tool runs StrikeQL against Atlas Telemetry (target connector `atlas`) to corroborate the alert. Polaris ships a knowledge base `siem-query-languages` with the StrikeQL, SPL and Lucene references the model consults. The step records the executed query and its match count.
+- **What crosses:** investigations check every alert against the threat indicator store before the AI analyst starts. With Forecast in charge, Forecast feeds, scores and ages the indicators, and Polaris reads them.
+- **Where you see it:** **Threat Intel** shows **Managed by Forecast** and **Open Forecast**; **Managed by** under **Threat intelligence** in Settings says which product is in charge.
+- **What it needs:** a Forecast license. With **Managed by** on **Automatic: Forecast when it is there**, Polaris uses Forecast as soon as it is present.
+- **How:** in [Settings](settings/README.md#choose-where-indicators-and-investigations-come-from), keep **Automatic** or choose **Forecast: feeds, scoring and decay**, then manage the indicators in Forecast. See the [Forecast documentation](/docs/forecast/README.md).
 
-**Where it appears**: the investigation's **Reasoning timeline**, with **Open result in Discover** (opens `/console/atlas/discover` with the query).
+## Executor Nodes beside other roles
 
-**What it needs**: Atlas with an Indexer holding the Telemetry; `discover:read` to open the link. Without a Telemetry backend the step reports that the search is unavailable and the model concludes from the other evidence.
+- **What crosses:** one Node can run roles of several products. A Node Policy can give the executor role to a Node that also runs, for example, an Atlas collector.
+- **Where you see it:** the **Investigation Fabric** and the **Polaris** tab of the Node Policy.
+- **What it needs:** `nodes:manage`, and a license for each product whose role the Node runs.
+- **How:** [Run investigations on executor Nodes](investigation-fabric/run-on-executor-nodes.md).
 
-See [Read an investigation](investigations/read-an-investigation.md) and [StrikeQL](/docs/strikeql).
-
-## Threat intel managed by Forecast
-
-**What flows**: investigations check every observable against the shared threat indicator store before the model runs; a published indicator match moves the investigation up the queue. In Forecast mode, Forecast feeds, scores and decays that store, and Polaris reads it.
-
-**Where it appears**: **Operations** > **Threat Intel** shows **Managed by Forecast** and **Open Forecast**; **Operations** > **Indicators** links **Open Forecast sources**; **Settings** > **Threat intelligence** > **Mode**.
-
-**What it needs**: a Forecast license with a registered intel provider. With **Mode** on **Auto (Forecast when present, local otherwise)**, Polaris uses Forecast automatically when it is present. In Forecast mode, Polaris refuses local writes with `INTEL_MANAGED_BY_FORECAST`.
-
-**Steps**:
-
-1. Open **Settings**, go to **Threat intelligence** and choose **Forecast: feeds, scoring and decay** or keep **Automatic**.
-2. Select **Save changes**.
-3. Manage indicators and sources in Forecast, see [Forecast](/docs/forecast).
-
-## Executor Nodes on the composed Node
-
-**What flows**: the composed `polarstrike-node` binary carries the role runtimes of Atlas, Breaker, Keystone, Frontier and Polaris. A Node runs the roles its Node Policy assigns, so the Polaris `executor` role can run on the same host as, for example, the Atlas `collector`.
-
-**Where it appears**: **Infrastructure** > **Investigation Fabric** and the **Polaris** tab of the Node Policy.
-
-**What it needs**: `nodes:manage` and a license for each product whose role the Node runs.
-
-**Steps**: follow [Run investigations on executor Nodes](investigation-fabric/run-on-executor-nodes.md).
-
-## Related
+## Next steps
 
 - [SIEM Connectors](siem-connectors/README.md)
 - [Threat Intel](threat-intel/README.md)
-- [Atlas documentation](/docs/atlas)
-- [Forecast documentation](/docs/forecast)
+- [Atlas documentation](/docs/atlas/README.md)

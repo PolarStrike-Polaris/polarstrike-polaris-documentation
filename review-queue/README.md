@@ -1,53 +1,54 @@
 ---
-description: "Understand the Review Queue: investigations whose AI conclusion waits for an analyst to approve it, override it or send it back."
+description: "The Review Queue lists the investigations whose AI conclusion waits for a person to approve it, override it or send it back."
 tags: [Polaris, Review Queue]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Review Queue
 
-The Review Queue holds the investigations in the grey zone: concluded by the engine, but neither confident enough to escalate nor allowed to auto-close. Their conclusion applies only after an analyst decides. Use the queue to approve, override or send back each one.
+The **Review Queue** lists the investigations whose conclusion waits for a person. Polaris acts on its own only when it is confident enough and you allow it; everything else lands here. Nothing happens to the alert until someone approves the verdict, replaces it or sends the investigation back for a fresh run.
 
-In the Polaris navigation, select **Operations** > **Review Queue** (`/console/polaris/review`).
+To open it, choose **Operations** in the bar under the top bar, then **Review Queue**.
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-review-queue-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-review-queue.png" alt="Review Queue listing investigations awaiting review with their age, AI verdict, confidence and alert count"></picture><figcaption><p>Investigations awaiting an analyst decision.</p></figcaption></figure>
+1. **Waits for review.** The verdict was not confident enough to act on, the AI analyst could not run, or Polaris found something in the evidence that did not add up.
+2. **Read the evidence.** Open the investigation and read the summary, the timeline, the entities and the linked alerts.
+3. **Decide.** Approve the verdict, override it with your own, or send it back with guidance.
+4. **Alert updated.** A final verdict changes the alert's status, and Polaris writes it back to the SIEM.
 
-## What the view shows
+## Work the queue
 
-| Column | Content |
+<figure><picture><source srcset="../.gitbook/assets/polaris-review-queue-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-review-queue.webp" alt="The Review Queue listing the investigations that wait for a decision, with their AI verdict, confidence, alerts and age"></picture><figcaption><p>The Review Queue</p></figcaption></figure>
+
+1. **Search the queue** finds investigations by title or verdict.
+2. **AI verdict** keeps the investigations whose AI analyst proposed the verdicts you choose. The column of the same name shows the proposed verdict, for example **Inconclusive**.
+3. **Age** says how long ago the investigation was opened. The queue opens with the oldest first, so the longest wait is on top.
+
+**No AI verdict** in the **AI verdict** column means the AI analyst did not run, for example because the model did not answer, and you decide on your own.
+
+Select a title to open the investigation and decide. See [Review an AI verdict](review-a-verdict.md).
+
+**Confidence** is how sure the AI analyst is of its verdict, and **Alerts** how many alerts the investigation covers.
+
+## Who can do what
+
+| Action | Permission |
 | --- | --- |
-| **Age** | Time since the investigation entered review |
-| **Investigation** | Title and link |
-| **AI verdict** | The proposed verdict, or **No AI verdict** when the rule-based triage floor ran without the AI reasoning loop |
-| **Confidence** | The model's confidence, or **Not assessed** |
-| **Alerts** | The number of covered alerts |
+| Open the queue and decide | `polaris_reviews:manage` |
+| Say whether a verdict was right | `polaris_investigations:manage` |
 
-An empty queue shows **Review queue clear**.
+Without `polaris_reviews:manage`, **Review Queue** is missing from the navigation.
 
-## Review decisions
+## If something goes wrong
 
-| Decision | Button | Result |
+| You see | Why | What to do |
 | --- | --- | --- |
-| Approve | **Approve conclusion** | The AI verdict becomes final; the investigation is concluded. |
-| Override | **Override verdict**, then **Apply override** | Your **Effective verdict** becomes final; a reason is required. |
-| Send back | **Send back for a fresh run**, then **Send back** | The investigation is queued again with your guidance for the engine. |
+| **Nothing to review** | No investigation waits for a decision. | Nothing to do. Select **Open investigations** to see the others. |
+| The queue holds fewer investigations than **Awaiting review** on the Overview | The queue shows the first 50 investigations that wait. | Decide on those first, or filter **Investigations** by **Awaiting review** to see them all. |
+| Many investigations wait with **No AI verdict** | The model cannot be reached. | Check the model in [Choose the model Polaris uses](../settings/configure-the-ai-provider.md), then select them on **Investigations** and use **Re-investigate**. |
 
-Separately, **Was this verdict right?** records **Agree** or **Disagree**. Feedback recorded on an investigation becomes standing guidance for the Detection Rule that produced the alert and feeds **Detection tuning** on the [Overview](../overview/README.md).
-
-## Permissions
-
-| Action | Permission | Built-in roles that have it |
-| --- | --- | --- |
-| Open the queue and decide | `polaris_reviews:manage` (**Polaris Reviews Manage**) | `super_admin`, `realm_owner`, `security_admin`, `security_analyst` |
-| Give feedback | `polaris_investigations:manage` (**Polaris Investigations Manage**) | `super_admin`, `realm_owner`, `security_admin`, `security_analyst` |
-
-## Tasks
+## Next steps
 
 - [Review an AI verdict](review-a-verdict.md)
-
-## Related
-
-- [Investigations](../investigations/README.md)
-- [Settings](../settings/README.md)
-- [Investigation and alert states](../reference/states.md)
+- [Read an investigation](../investigations/read-an-investigation.md)
+- [States and verdicts](../reference/states.md#review-decisions)

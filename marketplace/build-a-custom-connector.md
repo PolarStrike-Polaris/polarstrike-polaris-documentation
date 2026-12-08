@@ -1,64 +1,72 @@
 ---
-description: "Define a tenant-specific SIEM connector for any HTTP or JSON alert API: authentication, fetch, field mapping, severity and entities."
+description: "Build a custom Polaris connector for any SIEM with an HTTP and JSON alert API: how to reach it, how to sign in, and which of its fields become the alert's title, rule, severity and entities."
 tags: [Polaris, Marketplace, SIEM Connectors]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Build a custom connector
 
-When your alert source is not in the catalog, describe its API in the connector builder. Polaris then polls it like any shipped connector. The definition never holds the credential: the token is a secret reference on each connector instance.
+When the Marketplace has no connector for your SIEM, or a connector does not map the fields you need, build your own. You describe how to ask the SIEM for alerts and which of its fields fill the alert in Polaris; no code is needed. The connector then appears in the Marketplace as **Custom**, and you connect it like any other.
+
+A custom connector only fetches alerts: it does not write decisions back to the SIEM.
 
 ## Before you begin
 
-- `polaris_connectors:manage`: [Permissions](../reference/permissions.md).
-- The source's alert API: its path, where the alert records sit in the JSON response, and which field holds the event time. Compare with the shipped definitions in [SIEM Connectors](../siem-connectors/README.md).
-- A token stored as a secret for the instance you create afterward: [Secrets](/docs/platform).
+- `polaris_connectors:manage`. See [Permissions](../reference/permissions.md).
+- The SIEM's API documentation: the request that lists alerts, how it signs in, and what one alert looks like in its answer.
 
 ## Describe the source
 
-1. In the Polaris navigation, select **Connect** > **Marketplace**, then **Build custom**.
-2. Under **Identity**, enter **Kind (slug)**, **Display name**, **Vendor** and **Description**.
-3. Under **Authentication**, choose the **Scheme**: **Bearer token**, **API key header** (with **Header name** and **Value prefix**, for example `Authorization` and `ApiKey`) or **None**.
-4. Under **Fetch**, set:
+On the **Marketplace**, select **Build custom**, then fill in the sheet from the top.
 
-| Field | Meaning |
+<figure><picture><source srcset="../.gitbook/assets/polaris-builder-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-builder.webp" alt="The Build a custom connector sheet with the Identity, Authentication and Fetch sections"></picture><figcaption><p>Build a custom connector</p></figcaption></figure>
+
+1. **Kind (slug)** is the connector's short name in lower case, for example example-siem. Connectors set up from it refer to it by this name. A custom connector with the same short name as a **Built-in template** replaces that template in your tenant, so you can adjust a template this way. It cannot reuse the name of a native connector.
+2. **Display name** is the name shown on the Marketplace card. **Vendor** and **Description** add the maker and a line of text to the card.
+3. **Scheme** is how Polaris signs in: **Bearer token**, **API key header**, **Basic (secret = password)** or **None**. With **API key header**, also give the **Header name** and any **Value prefix** the SIEM expects before the key. The credential itself is chosen later, when you connect.
+4. **Method** and **Path** form the request that lists alerts, for example GET on the path /alerts. The path may carry the time tokens `{earliest_iso}`, `{now_iso}` and `{earliest_epoch}`, which Polaris replaces with the start of the time window and the current time.
+5. **Records path** is where the list of alerts sits in the answer, written with dots between the levels. Leave it empty when the answer is the list itself. **Record root** unwraps each alert when the SIEM nests it one level down.
+6. **Time field** is the alert's time, and **Time format** how it is written: **ISO 8601**, **Epoch seconds** or **Epoch millis**. Polaris uses it to continue where the last poll stopped.
+
+**Query params** adds request parameters, one per line in the form name=value. Values may use the time tokens.
+
+## Map the fields
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-builder-mapping-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-builder-mapping.webp" alt="The Field mapping section of the Build a custom connector sheet with the id, title and rule fields, the severity strategy and the entities"></picture><figcaption><p>Map the SIEM's fields</p></figcaption></figure>
+
+1. **External id field** is the field that names each alert uniquely. Polaris uses it to bring each alert in only once. It is required.
+2. **Title field**, **Rule name field**, **Description field** and **MITRE field** fill the alert's title, rule, description and ATT&CK techniques. Without a rule name, the alert's **Rule** reads **Not reported** and noisy rules cannot be found on the Overview.
+3. **Severity strategy** turns the SIEM's severity into a score from 0 to 100: **Label-to-score map** for words such as high or low, one label:score pair per line; **Numeric (scaled)** for a number, multiplied by **Scale ×**, for example 10 for a scale of 0 to 10; or **Static default** for the same score on every alert. **Default score** applies when the field is missing.
+4. **Entities** lists the fields that name a user, host, IP address, hash, web address or process. For each, give the field, choose its kind and, if you like, a role such as source. Select **Add entity** for another row. Entities fill the [Entities](../entities/README.md) page and let Polaris link related alerts.
+
+When the definition is complete, select **Save connector** at the bottom of the sheet. The message **Custom connector saved** confirms it.
+
+**More actions**, **Validate** asks the Control Plane to check the definition without saving it. It answers **Definition is valid.** or lists what to fix under **Fix these:**.
+
+## Connect it
+
+The new connector appears on the **Marketplace** under **Built here**, with the **Custom** badge. Open it and select **Connect**, then fill in the connection as for any SIEM. See [Connect an external SIEM](../siem-connectors/connect-a-siem.md#fill-in-the-connection).
+
+On a custom connector's page, **Edit definition** opens the sheet again and **Delete** removes the definition after you confirm. Polaris does not check whether a connector still uses it: a connector set up from a deleted definition can no longer poll, unless it replaced a built-in template, which then applies again. Delete or change those connectors first.
+
+## Who can do what
+
+| Action | Permission |
 | --- | --- |
-| **Method** | **GET** or **POST** |
-| **Path** | The alert endpoint |
-| **Records path** | Where the records are in the response, for example `hits.hits` |
-| **Record root** | The object inside each record, for example `_source` |
-| **Time field** | The checkpoint field, for example `created_at` |
-| **Time format** | **ISO 8601**, **Epoch seconds** or **Epoch millis** |
-| **Query params** | Extra query parameters |
+| Build, edit, validate and delete a custom connector | `polaris_connectors:manage` |
 
-5. Under **Field mapping**, map **External id field**, **Title field**, **Rule name field**, **Description field** and **MITRE field**.
-6. Choose the **Severity strategy**:
-   - **Label-to-score map**: **Severity field** plus **Label-to-score map (one per line, label:score)**, for example `high:80`.
-   - **Numeric (scaled)**: **Severity field** and **Scale ×**.
-   - **Static default**: **Default score** only.
-7. Under **Entities**, select **Add entity** for each field to extract, with its **Entity kind** and role, for example field `src_ip`, kind IP, role `source`.
+## If something goes wrong
 
-## Validate and save
-
-1. Select **Validate**. The builder reports **Definition is valid.** or lists the problems under **Fix these:**.
-2. Select **Save connector**. The kind appears under **Custom** in the Marketplace.
-3. Open its catalog page and select **Connect** to create an instance with **Base URL** and **Credentials**.
-
-{% hint style="success" %}
-The first **Poll now** on the new instance records alerts whose title, rule, severity and entities match your mapping.
-{% endhint %}
-
-## Troubleshooting
-
-| Code or message | HTTP | Meaning | What to do |
-| --- | --- | --- | --- |
-| `VALIDATION_001` | 400 | The definition failed validation; the message lists each problem. | Fix each listed field. |
-| **Validation failed**, **Save failed** | n/a | The request was refused. | Read the code shown with the message. |
-| `CONNECTOR_KIND_UNSUPPORTED` | 400 | An instance names a kind that no longer exists. | Recreate the definition or choose another kind. |
+| You see | Why | What to do |
+| --- | --- | --- |
+| **Save connector** cannot be selected and names a field | **Kind (slug)**, **Display name**, **Path** or **External id field** is empty or not valid, or **Default score** is out of range. | Fill in the field the message names. |
+| **Fix these:** after **Validate** | The definition breaks a rule, for example its short name belongs to a native connector. | Correct each item in the list, then validate again. |
+| **Save failed** with a reason | The Control Plane refused the definition. | Read the reason, correct the field and save again. |
+| Alerts arrive with no title or severity | The field names do not match the SIEM's answer. | Compare the fields with one alert from the SIEM's API, correct them with **Edit definition**, then poll again. |
 
 ## Next steps
 
 - [Connect an external SIEM](../siem-connectors/connect-a-siem.md)
+- [Marketplace](README.md)
 - [Entities](../entities/README.md)
-- [ATT&CK Coverage](../attack-coverage/README.md)

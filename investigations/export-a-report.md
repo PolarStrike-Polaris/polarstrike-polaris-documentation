@@ -1,44 +1,49 @@
 ---
-description: "Export an investigation as a printable report in an incident-handling standard, or as OCSF or STIX 2.1 JSON."
+description: "Export an investigation as a printable report in an incident-handling standard, or as OCSF or STIX 2.1 JSON for another tool."
 tags: [Polaris, Investigations, Reports]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Export an investigation report
 
-An investigation exports as a report for an incident record or as machine-readable JSON for another tool.
+An investigation exports as a report for your incident record, laid out after the standard your team follows, or as a machine-readable file for another security tool. Every report carries the verdict, the summary, the alerts, the full timeline and every query the investigation ran, with what each one matched.
 
-## Before you begin
+## Choose a format
 
-- `polaris_investigations:read`: [Permissions](../reference/permissions.md).
-- A concluded or reviewed investigation: [Review an AI verdict](../review-queue/review-a-verdict.md).
+<figure><picture><source srcset="../.gitbook/assets/polaris-investigation-export-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-investigation-export.webp" alt="The Export report menu of an investigation with the report standards for print or PDF and the OCSF and STIX 2.1 files"></picture><figcaption><p>The Export report menu</p></figcaption></figure>
 
-## Export
+1. **Export report**, at the top right of the investigation page, opens the menu.
+2. **Report standard (print / PDF)** lists the report layouts. Choose one and the report opens in a new browser window with the print dialog. Choose **Save as PDF** there to keep a file.
+3. **Machine-readable** lists the files for other tools. Choose one and the file downloads at once.
 
-1. Open the investigation from **Operations** > **Investigations**.
-2. Select **Export report**.
-3. Choose the format:
+The formats:
 
-| Group | Format |
+| Format | Use it for |
 | --- | --- |
-| **Report standard (print / PDF)** | **Polaris standard**, **NIST SP 800-61 (Incident Handling)**, **SANS Incident Report**, **ISO/IEC 27035**, **MITRE ATT&CK mapping**, **VERIS (4A)** |
-| **Machine-readable** | **OCSF (JSON)**, **STIX 2.1 (JSON)** |
+| **Polaris standard** | A plain record of the investigation. |
+| **NIST SP 800-61 (Incident Handling)** | An incident record laid out as detection and analysis, containment and recovery, and post-incident activity. |
+| **SANS Incident Report** | A summary, timeline, technical findings, indicators and remediation, in the SANS order. |
+| **ISO/IEC 27035** | Identification, assessment and decision, evidence, responses and lessons learnt. |
+| **MITRE ATT&CK mapping** | A report organized around the techniques the alerts map to. |
+| **VERIS (4A)** | A record organized by actor, action, asset and attribute. |
+| **OCSF (JSON)** | A file in the Open Cybersecurity Schema Framework, for a SIEM or data lake. |
+| **STIX 2.1 (JSON)** | A STIX bundle, for a threat intelligence platform. |
 
-4. For a report standard, the browser opens a print view; save it as PDF. For JSON, the file downloads and the Console shows the exported format.
+When a file downloads, the message **Exported OCSF** or **Exported STIX** confirms it.
 
-The report includes the verdict, confidence, severity assessment, model, timeline, entities, techniques observed, the Detection Rules that fired, the evidence and the StrikeQL or SIEM queries executed, recommended actions and the covered alerts.
+## Who can do what
 
-{% hint style="success" %}
-The print view opens, or the Console confirms the JSON export.
-{% endhint %}
+| Action | Permission |
+| --- | --- |
+| Export a report | `polaris_investigations:read` |
 
-## Troubleshooting
+## If something goes wrong
 
-| Message | Meaning | What to do |
+| You see | Why | What to do |
 | --- | --- | --- |
-| **Pop-up blocked: allow pop-ups to print the report.** | The browser blocked the print window. | Allow pop-ups for the Console origin. |
-| **Export failed** | The export could not be built. | Read the code shown with the message and retry. |
+| **Pop-up blocked: allow pop-ups to print the report.** | The browser blocked the report window. | Allow pop-ups for the Console's address, then choose the format again. |
+| **Export failed** with a reason | Polaris could not build the report. | Read the reason, reload the page and try again. |
 
 ## Next steps
 

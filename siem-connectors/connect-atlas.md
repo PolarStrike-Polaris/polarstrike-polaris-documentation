@@ -1,81 +1,97 @@
 ---
-description: "Connect PolarStrike Atlas to Polaris with a scoped API key so Atlas Detection Rule alerts flow into Polaris investigations and triage status flows back."
+description: "Connect PolarStrike Atlas to Polaris with a scoped API key, so the alerts of Atlas Detection Rules become Polaris investigations and your decisions go back to Atlas."
 tags: [Polaris, SIEM Connectors, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Connect Atlas to Polaris
 
-The Atlas connector is a real HTTP source: Polaris polls the Control Plane's machine API with a scoped Bearer API key, the same request path an external SIEM gets, and writes triage status back to each Atlas alert.
+The Atlas connector brings the alerts of your Atlas Detection Rules into Polaris, and sends your decisions back to each Atlas alert. Polaris reaches Atlas the way it reaches any SIEM: over the Control Plane's address, with an API key that may only read alerts and change their status.
 
 ## Before you begin
 
-- Licenses that include Polaris and Atlas: [Licensing](/docs/platform).
-- `polaris_connectors:manage`: [Permissions](../reference/permissions.md).
-- Permission to create API keys and secrets: [API keys and Secrets](/docs/platform).
-- Atlas Detection Rules that raise alerts: [Atlas](/docs/atlas).
+- Licenses that include Polaris and Atlas.
+- `polaris_connectors:manage`. See [Permissions](../reference/permissions.md).
+- The right to create API keys and secrets. See [Create an API key](/docs/platform/identity/create-an-api-key.md).
+- Atlas Detection Rules that raise alerts. See the [Atlas documentation](/docs/atlas/README.md).
 
-## Create the API key and secret
+## Create the API key
 
-1. Mint an API key with the **Polaris Atlas connector** preset in Management, Identity & Access, API Keys. The preset grants `internal:alerts:read` and `internal:alerts:write` only.
-2. Store the key as a secret, for example `polaris-atlas`, and note its reference `secret:polaris-atlas`.
+1. Create an API key and, under **Permissions**, choose the **Polaris Atlas connector key** preset. It allows reading Atlas alerts and changing their status, nothing else. See [Create an API key](/docs/platform/identity/create-an-api-key.md).
+2. Store the key as a secret, for example named polaris-atlas. See [Store and rotate secrets](/docs/platform/administration/manage-secrets.md). You can also create the secret later, from the **Credentials** box of the connect sheet.
 
-## Create the connector
-
-1. In the Polaris navigation, select **Connect** > **Marketplace**, open **PolarStrike Atlas** and select **Connect**.
-2. Fill in the form:
-
-| Field | Value | Notes |
-| --- | --- | --- |
-| **Name** | `Atlas detections` | Shown in **Source** on each alert |
-| **Base URL** | The Control Plane URL, for example `http://127.0.0.1:8090` | The connector calls `/atlas/v1/alerts` on it |
-| **Credentials** | `secret:polaris-atlas` | A secret reference, never the raw key |
-| **Poll interval (seconds)** | `60` | The default comes from **Default poll interval (s)** in Settings |
-| **Initial backfill** | **Last 24 hours** | Also **Last hour**, **Last 7 days**, **Last 30 days**, **Custom duration**, **All history** |
-| **Allow private-network target** | On for a loopback or private Control Plane address | Private targets are blocked by default (SSRF guard) |
-| **Skip TLS certificate verification (self-signed SIEM)** | Off unless the Control Plane uses a self-signed certificate | |
-
-3. Select **Connect**.
-
-## Verify intake
-
-1. In **SIEM Connectors**, open the connector.
-2. Select **Test connection**. The probe requests `/atlas/v1/alerts?limit=1`.
-3. Select **Poll now**. Each poll fetches up to 200 alerts and advances the **Fetch cursor**.
-
-{% hint style="success" %}
-**Poll history** shows a poll with **New alerts** above zero, and **Operations** > **SIEM Alerts** lists the Atlas alerts with their Atlas rule names.
+{% hint style="warning" %}
+The key can read every Atlas alert of the tenant and change its status. Keep it only in the secret store, and delete it when you delete the connector.
 {% endhint %}
 
-## What Polaris maps from Atlas
+## Open the Atlas connector
 
-| Polaris field | Atlas alert field |
+Choose **Connect** in the bar under the top bar, then **Marketplace**, and select **PolarStrike Atlas**.
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-catalog-atlas-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-catalog-atlas.webp" alt="The PolarStrike Atlas page of the Marketplace with Connect, its source and alert sync, and what the connector does"></picture><figcaption><p>The Atlas connector in the Marketplace</p></figcaption></figure>
+
+1. **Native connector** under **Source** says the connector ships with Polaris and runs its own code.
+2. **2-way** under **Alert sync** says Polaris fetches the alerts and writes your decisions back.
+3. **What this connector does** sums up what it fetches and sends back.
+4. **Connect** opens the connect sheet.
+
+## Fill in the connection
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-connect-atlas-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-connect-atlas.webp" alt="The Connect PolarStrike Atlas sheet with the name, the Control Plane address, the credential, the poll interval, the initial backfill and the private network option"></picture><figcaption><p>Connect PolarStrike Atlas</p></figcaption></figure>
+
+1. **Name** is how the connector appears in Polaris. Keep **PolarStrike Atlas** or write your own, for example Atlas detections.
+2. **Base URL** is filled with the Control Plane's address. Change it only if Polaris must reach the Control Plane at another address.
+3. **Credentials**: choose the secret that holds the API key, or **Create new secret** to store it now. Only a stored secret is accepted; Polaris never keeps the key itself in the connector.
+4. **Poll interval (seconds)** is how often Polaris asks for new alerts, 15 seconds or more. The default is 60.
+5. **Initial backfill** is how far back the first poll fetches existing alerts. Keep **Preset** and choose **Last hour**, **Last 24 hours**, **Last 7 days** or **Last 30 days** in the list beside it, or choose **Custom duration** or **All history**. Later polls continue where the last one stopped.
+6. **Allow private-network target** is ticked for Atlas, because the Control Plane usually has a private or local address. Leave it ticked.
+7. **Connect** saves the connector. The message **Connector saved** confirms it and **SIEM Connectors** opens.
+
+Tick **Skip TLS certificate verification (self-signed SIEM)** only if the Control Plane's certificate is self-signed and not trusted, for example in a lab.
+
+## Check that alerts arrive
+
+1. On **SIEM Connectors**, select the connector, then **More actions**, **Test connection**. A message confirms that Atlas answered.
+2. Select **More actions**, **Poll now**, or wait for the first poll.
+3. Open **SIEM Alerts**. The Atlas alerts are listed with **Atlas** as their source, and each one gets an investigation.
+
+**Poll history** on the connector shows each poll with the number of new alerts. See [SIEM Connectors](README.md#open-a-connector).
+
+## What goes back to Atlas
+
+When an alert changes in Polaris, Polaris sets the status of the Atlas alert:
+
+| Polaris alert status | Atlas alert status |
 | --- | --- |
-| External id | `id` |
-| Title | `title` |
-| Description | `summary` |
-| Rule | `policy_id` |
-| MITRE techniques | `mitre_techniques` |
-| Severity | `severity`: `critical` 95, `high` 80, `medium` 55, `low` 30, `info` 10, otherwise 40 |
+| **New** | **Open** |
+| **Triaging** or **Escalated** | **Acknowledged** |
+| **Closed** or **Suppressed** | **Closed** |
 
-Write-back sends `PUT /atlas/v1/alerts/{external_id}/status` with the mapped status: `new` to `open`, `triaging` and `escalated` to `acknowledged`, `closed` and `suppressed` to `closed`.
+The alert's **Write-back** figure in Polaris says whether Atlas took the change. See [Triage an alert](../siem-alerts/triage-an-alert.md), and [Alerts](/docs/atlas/security/alerts.md) in the Atlas documentation.
 
-{% hint style="danger" %}
-The API key can read and change the status of every Atlas alert in the realm. Keep it only as a secret reference and revoke it when you delete the connector.
+{% hint style="info" %}
+Atlas alerts arrive without the names of the users, hosts and addresses involved, so they add nothing to [Entities](../entities/README.md) or [Indicators](../indicators/README.md), and their **Rule** column reads **Not reported**. Investigations still search Atlas Telemetry for evidence.
 {% endhint %}
 
-## Troubleshooting
+## Who can do what
 
-| Code or message | HTTP | Meaning | What to do |
-| --- | --- | --- | --- |
-| `CONNECTOR_URL_PRIVATE_BLOCKED` | 400 | The base URL is private or loopback. | Turn on **Allow private-network target**. |
-| `CONNECTOR_CREDENTIALS_MUST_BE_REFERENCE` | 400 | **Credentials** holds a raw key. | Enter `secret:<name>`. |
-| **Connection failed** | n/a | The key lacks the preset scopes or the URL is unreachable from the Control Plane. | Check the preset and the base URL. |
-| **Poll failed** | n/a | The poll returned an error. | Read **Last error** in **Health**. |
+| Action | Permission |
+| --- | --- |
+| Connect Atlas | `polaris_connectors:manage` |
+| Create the API key and the secret | The platform's API key and secret permissions. See [Create an API key](/docs/platform/identity/create-an-api-key.md). |
+
+## If something goes wrong
+
+| You see | Why | What to do |
+| --- | --- | --- |
+| **Connect** cannot be selected and asks for a field | **Name**, **Base URL** or **Credentials** is empty or not valid. | Fill in the field the message names. |
+| A message that the address is private | **Allow private-network target** is not ticked and the Control Plane has a private address. | Tick **Allow private-network target**. |
+| **Connection failed** after **Test connection** | The key is missing the preset's permissions, it was deleted, or the address cannot be reached from the Control Plane. | Check the key's permissions and the **Base URL**, then test again. |
+| **Poll failed** | Atlas answered the poll with an error. | Read the error in **Poll history**. |
 
 ## Next steps
 
 - [Triage an alert](../siem-alerts/triage-an-alert.md)
-- [Working with other products](../working-with-other-products.md)
 - [Read an investigation](../investigations/read-an-investigation.md)
+- [Working with other products](../working-with-other-products.md)

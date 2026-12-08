@@ -39,14 +39,14 @@
 ## Settings
 
 * [Settings](settings/README.md)
-  * [Configure the AI provider](settings/configure-the-ai-provider.md)
+  * [Choose the model Polaris uses](settings/configure-the-ai-provider.md)
   * [Record an environment fact](settings/record-an-environment-fact.md)
 
 ## Reference
 
 * [Permissions](reference/permissions.md)
 * [Error codes](reference/error-codes.md)
-* [Investigation and alert states](reference/states.md)
+* [States and verdicts](reference/states.md)
 
 ## Working with other products
 

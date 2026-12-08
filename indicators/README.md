@@ -1,45 +1,54 @@
 ---
-description: "Read the Confirmed Indicators ledger: observables that true-positive investigations adjudicated malicious, with their open alert exposure."
+description: "Confirmed Indicators lists the addresses, domains, web addresses, files and hashes that true positive investigations found, with the open alerts that still name them."
 tags: [Polaris, Indicators]
 publishedAt: "2026-11-20"
-updatedAt: "2026-11-20"
+updatedAt: "2026-12-05"
 ---
 
 # Indicators
 
-Indicators is the SOC's learned threat picture. It lists the network and file observables that Polaris investigations concluded as `true_positive`, aggregated live from the alert store with the number of open alerts that still name them. The list is read-only and derived: there is nothing to edit here.
+**Confirmed Indicators** lists what your own investigations proved malicious: every IP address, domain, web address, file name, email address and file hash named by an alert whose investigation ended **True positive**. Polaris builds the list from the alerts by itself, so there is nothing to add or edit here. Use it to see whether a confirmed threat is still showing up.
 
-In the Polaris navigation, select **Operations** > **Indicators** (`/console/polaris/indicators`). The page title is **Confirmed Indicators**.
+To open it, choose **Operations** in the bar under the top bar, then **Indicators**.
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-indicators-dark.png" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-indicators.png" alt="Confirmed Indicators ledger with kind, indicator, maximum severity, confirming investigations, open matches and last seen"></picture><figcaption><p>The Confirmed signal ledger.</p></figcaption></figure>
+## Read the confirmed indicators
 
-## What the view shows
+<figure><picture><source srcset="../.gitbook/assets/polaris-indicators-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-indicators.webp" alt="The Confirmed Indicators page listing addresses, a file hash, a domain and a web address that investigations confirmed, with the investigations that confirmed them and their open alerts"></picture><figcaption><p>Confirmed Indicators</p></figcaption></figure>
 
-| Column | Content |
+1. **Search indicators** finds an indicator by its value or kind.
+2. **198.51.100.23**, like every indicator, opens its entity page, with every alert that names it and what appears alongside it. See [Entities](../entities/README.md).
+3. **3 investigations**, under **Confirmed by**, counts the true positive investigations that named the indicator.
+4. **2 open**, under **Open matches**, counts the alerts naming it that are still **New** or **Triaging**. A red count means the threat is showing up again in your environment. **None** means no open alert names it.
+
+The other columns:
+
+| Column | What it shows |
 | --- | --- |
-| **Kind** | The observable kind, for example IP, host, hash or URL |
-| **Indicator** | The value; select it to open its [entity page](../entities/README.md) |
-| **Max severity** | The highest severity among the alerts naming it |
-| **Confirmed by** | The true-positive investigations that confirmed it |
-| **Open matches** | Open alerts that still name it |
-| **Last seen** | The latest alert naming it |
+| **Kind** | What the value is, for example an IP address, a domain or a file hash. |
+| **Max severity** | The highest severity among the confirming alerts. The list opens sorted by it, highest first, and holds up to 500 indicators. |
+| **Last seen** | When the latest confirming alert was raised in the SIEM. |
 
-**Open Forecast sources** opens the Forecast source list (`/console/forecast/sources`) for teams that manage cross-product threat intel in Forecast. Promoting confirmed indicators into cross-product threat intel is done in Forecast, see [Working with other products](../working-with-other-products.md).
+An indicator stays on the list as long as an alert that names it belongs to a true positive investigation. It leaves the list when that verdict changes, for example after a reviewer overrides it.
 
-## States and badges
+{% hint style="info" %}
+Confirmed indicators also help later investigations: an alert that names one moves up the queue, and its investigation starts with the match as evidence. A user or a host is never an indicator; you find those on [Entities](../entities/README.md).
+{% endhint %}
 
-| Message | Meaning |
+## Who can do what
+
+| Action | Permission |
 | --- | --- |
-| **No indicators confirmed** | No investigation has concluded `true_positive` with an observable yet. True-positive investigations promote their malicious observables into this ledger. |
+| See confirmed indicators | `polaris_investigations:read` |
 
-## Permissions
+## If something goes wrong
 
-| Action | Permission | Built-in roles that have it |
+| You see | Why | What to do |
 | --- | --- | --- |
-| View indicators | `polaris_investigations:read` (**Polaris Investigations Read**) | `super_admin`, `realm_owner`, `security_admin`, `security_analyst`, `auditor` |
+| **No indicators confirmed** | No investigation has ended **True positive** with an address, domain, web address, file or hash in its alerts. | Nothing to do. Select **Open investigations** to see the verdicts so far. |
+| A true positive investigation adds nothing to the list | The connector does not pass the alert's addresses, files or hashes to Polaris. | Check what the connector brings in. See [SIEM Connectors](../siem-connectors/README.md). |
 
-## Related
+## Next steps
 
-- [Threat Intel](../threat-intel/README.md)
 - [Entities](../entities/README.md)
+- [Threat Intel](../threat-intel/README.md)
 - [Review an AI verdict](../review-queue/review-a-verdict.md)
