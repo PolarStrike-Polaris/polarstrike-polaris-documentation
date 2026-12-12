@@ -27,7 +27,7 @@ On the **Marketplace**, select **Build custom**, then fill in the sheet from the
 3. **Scheme** is how Polaris signs in: **Bearer token**, **API key header**, **Basic (secret = password)** or **None**. With **API key header**, also give the **Header name** and any **Value prefix** the SIEM expects before the key. The credential itself is chosen later, when you connect.
 4. **Method** and **Path** form the request that lists alerts, for example GET on the path /alerts. The path may carry the time tokens `{earliest_iso}`, `{now_iso}` and `{earliest_epoch}`, which Polaris replaces with the start of the time window and the current time.
 5. **Records path** is where the list of alerts sits in the answer, written with dots between the levels. Leave it empty when the answer is the list itself. **Record root** unwraps each alert when the SIEM nests it one level down.
-6. **Time field** is the alert's time, and **Time format** how it is written: **ISO 8601**, **Epoch seconds** or **Epoch millis**. Polaris uses it to continue where the last poll stopped.
+6. **Time field** is the alert's time, and **Time format** how it is written: **ISO 8601**, **Epoch seconds** or **Epoch milliseconds**. Polaris uses it to continue where the last poll stopped.
 
 **Query params** adds request parameters, one per line in the form name=value. Values may use the time tokens.
 
@@ -37,7 +37,7 @@ On the **Marketplace**, select **Build custom**, then fill in the sheet from the
 
 1. **External id field** is the field that names each alert uniquely. Polaris uses it to bring each alert in only once. It is required.
 2. **Title field**, **Rule name field**, **Description field** and **MITRE field** fill the alert's title, rule, description and ATT&CK techniques. Without a rule name, the alert's **Rule** reads **Not reported** and noisy rules cannot be found on the Overview.
-3. **Severity strategy** turns the SIEM's severity into a score from 0 to 100: **Label-to-score map** for words such as high or low, one label:score pair per line; **Numeric (scaled)** for a number, multiplied by **Scale ×**, for example 10 for a scale of 0 to 10; or **Static default** for the same score on every alert. **Default score** applies when the field is missing.
+3. **Severity strategy** turns the SIEM's severity into a score from 0 to 100: **Label-to-score map** for words such as high or low, one label:score pair per line; **Number with a scale** for a number, multiplied by **Scale ×**, for example 10 for a scale of 0 to 10; or **Always the default score** for the same score on every alert. **Default score** applies when the field is missing.
 4. **Entities** lists the fields that name a user, host, IP address, hash, web address or process. For each, give the field, choose its kind and, if you like, a role such as source. Select **Add entity** for another row. Entities fill the [Entities](../entities/README.md) page and let Polaris link related alerts.
 
 When the definition is complete, select **Save connector** at the bottom of the sheet. The message **Custom connector saved** confirms it.

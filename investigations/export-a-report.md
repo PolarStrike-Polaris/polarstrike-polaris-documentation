@@ -2,12 +2,12 @@
 description: "Export an investigation as a printable report in an incident-handling standard, or as OCSF or STIX 2.1 JSON for another tool."
 tags: [Polaris, Investigations, Reports]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Export an investigation report
 
-An investigation exports as a report for your incident record, laid out after the standard your team follows, or as a machine-readable file for another security tool. Every report carries the verdict, the summary, the alerts, the full timeline and every query the investigation ran, with what each one matched.
+An investigation exports as a report for your incident record, laid out after the standard your team follows, or as a machine-readable file for another security tool. Every report carries the verdict and its findings, the explanations Polaris weighed, what happened in order, the alerts and entities, the recommended actions, and every record of evidence with the search behind it.
 
 ## Choose a format
 
@@ -43,7 +43,7 @@ When a file downloads, the message **Exported OCSF** or **Exported STIX** confir
 | You see | Why | What to do |
 | --- | --- | --- |
 | **Pop-up blocked: allow pop-ups to print the report.** | The browser blocked the report window. | Allow pop-ups for the Console's address, then choose the format again. |
-| **Export failed** with a reason | Polaris could not build the report. | Read the reason, reload the page and try again. |
+| A message that says why the report could not be built | Polaris could not read part of the investigation. | Follow the message, then try again. |
 
 ## Next steps
 

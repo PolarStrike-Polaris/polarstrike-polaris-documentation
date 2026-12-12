@@ -2,7 +2,7 @@
 description: "Connect PolarStrike Atlas to Polaris with a scoped API key, so the alerts of Atlas Detection Rules become Polaris investigations and your decisions go back to Atlas."
 tags: [Polaris, SIEM Connectors, Atlas]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Connect Atlas to Polaris
@@ -44,7 +44,7 @@ Choose **Connect** in the bar under the top bar, then **Marketplace**, and selec
 2. **Base URL** is filled with the Control Plane's address. Change it only if Polaris must reach the Control Plane at another address.
 3. **Credentials**: choose the secret that holds the API key, or **Create new secret** to store it now. Only a stored secret is accepted; Polaris never keeps the key itself in the connector.
 4. **Poll interval (seconds)** is how often Polaris asks for new alerts, 15 seconds or more. The default is 60.
-5. **Initial backfill** is how far back the first poll fetches existing alerts. Keep **Preset** and choose **Last hour**, **Last 24 hours**, **Last 7 days** or **Last 30 days** in the list beside it, or choose **Custom duration** or **All history**. Later polls continue where the last one stopped.
+5. **Initial backfill** is how far back the first poll fetches existing alerts. Choose **Last hour**, **Last 24 hours**, **Last 7 days**, **Last 30 days**, **Custom duration** or **All history**. Later polls continue where the last one stopped.
 6. **Allow private-network target** is ticked for Atlas, because the Control Plane usually has a private or local address. Leave it ticked.
 7. **Connect** saves the connector. The message **Connector saved** confirms it and **SIEM Connectors** opens.
 
@@ -71,7 +71,7 @@ When an alert changes in Polaris, Polaris sets the status of the Atlas alert:
 The alert's **Write-back** figure in Polaris says whether Atlas took the change. See [Triage an alert](../siem-alerts/triage-an-alert.md), and [Alerts](/docs/atlas/security/alerts.md) in the Atlas documentation.
 
 {% hint style="info" %}
-Atlas alerts arrive without the names of the users, hosts and addresses involved, so they add nothing to [Entities](../entities/README.md) or [Indicators](../indicators/README.md), and their **Rule** column reads **Not reported**. Investigations still search Atlas Telemetry for evidence.
+Polaris reads the users, hosts, addresses and files of an Atlas alert from its evidence: the group, the entity or the row the Detection Rule fired on. A rule that only counts events, without a group, names none, so its alerts add nothing to [Entities](../entities/README.md). The **Rule** column reads **Not reported** for Atlas alerts, whose titles already start with the name of the rule.
 {% endhint %}
 
 ## Who can do what

@@ -1,8 +1,8 @@
 ---
-description: "Tell Polaris what is normal in your environment, with a site description every investigation reads and environment facts the AI analyst recalls as evidence."
+description: "Tell Polaris what is normal in your environment, with a site description every investigation reads and environment facts it recalls as evidence."
 tags: [Polaris, Settings]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Record an environment fact
@@ -26,7 +26,7 @@ Polaris judges an alert better when it knows what is normal at your site: the sc
 1. **Site context** takes what every investigation should know about your site, for example which hosts form the build pool and when sanctioned scans run. It is read at the start of every investigation.
 2. **Earlier versions** lists the text saved before, with when and how it was saved. Select a row to open its menu, then **Restore** to bring that text back; it is saved as the newest version.
 
-Select **Save changes** in the bar at the top of the page to keep your text.
+Select **Save changes** in the section's bar to keep your text.
 
 ## See the environment facts
 
@@ -37,16 +37,16 @@ Select **Save changes** in the bar at the top of the page to keep your text.
 3. **Delete**, in the menu that opens when you select a fact, removes the fact after you confirm. Investigations that already used it keep it in their evidence.
 4. **Add fact** opens a sheet to record a new one. See [Add a fact](#add-a-fact).
 
-The AI analyst looks facts up while it investigates, when they concern what it is looking at, and every fact it uses appears as a step on the **Reasoning timeline**.
+Polaris looks for facts that concern a case before it plans, and again while it investigates. Every fact it uses is a record in the **Evidence** of the case.
 
 ## Add a fact
 
 <figure><picture><source srcset="../.gitbook/assets/polaris-settings-add-fact-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-settings-add-fact.webp" alt="The Add environment fact sheet with the fact box and the Add fact button"></picture><figcaption><p>Add environment fact</p></figcaption></figure>
 
 1. **Fact** takes one plain sentence: who or what, and what is normal about it. For example: svc-scan performs a sanctioned authenticated sweep every night at 02:00 UTC.
-2. **Add fact** records it. The message **Fact recorded: the analyst can recall it from the next run** confirms it.
+2. **Add fact** records it. Investigations that start from then on can use it.
 
-Good facts name a precise host, account, address or time, so the analyst can match them to an alert. Keep one fact a sentence; write several facts rather than one long one.
+Good facts name a precise host, account, address or time, so Polaris can match them to a case. Keep one fact a sentence; write several facts rather than one long one.
 
 {% hint style="warning" %}
 A fact makes Polaris more willing to judge matching activity benign. Record only what you have checked, and delete a fact as soon as it stops being true.
@@ -66,10 +66,9 @@ A fact makes Polaris more willing to judge matching activity benign. Record only
 | --- | --- | --- |
 | **No environment facts** | Nobody has recorded a fact yet. | Select **Add fact**. |
 | **Add fact** cannot be selected | The fact box is empty, or your role lacks `polaris_investigations:manage`. | Write the fact, or ask an administrator. |
-| **Couldn't add fact** with a reason | The Control Plane refused the fact. | Read the reason and try again. |
 
 ## Next steps
 
 - [Settings](README.md)
 - [Read an investigation](../investigations/read-an-investigation.md)
-- [Choose the model Polaris uses](configure-the-ai-provider.md)
+- [Choose the model and what Polaris may do](configure-the-ai-provider.md)

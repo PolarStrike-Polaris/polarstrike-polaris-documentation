@@ -2,7 +2,7 @@
 description: "Look up a Polaris error code from Copy error details: what it means and what to do."
 tags: [Polaris, Error codes, Reference]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Error codes
@@ -12,6 +12,8 @@ When Polaris refuses a request, the Console explains what failed, gives the serv
 The platform's own codes, such as an ended session or a missing permission, are explained in [Error messages and codes](/docs/platform/reference/error-codes.md).
 
 ## Codes most refusals use
+
+A question that is too long, a source without a key or a setting outside its limits has no code of its own: the sentence beside the field says what to correct.
 
 | Code | Meaning | What to do |
 | --- | --- | --- |
@@ -37,17 +39,20 @@ The platform's own codes, such as an ended session or a missing permission, are 
 | Code | Meaning | What to do |
 | --- | --- | --- |
 | `INVESTIGATION_NOT_REVIEWABLE` | The investigation no longer waits for review. Someone may have decided already. | Reload the investigation. |
-| `REVIEW_DECISION_INVALID` | The review decision is not approve, override or send back. | Decide from the investigation page. |
-| `REVIEW_VERDICT_REQUIRED` | There is no verdict to approve, or an override has no verdict. | Override with a verdict, or send it back. |
+| `REVIEW_DECISION_INVALID` | The review decision is not approve, change or investigate again. | Decide from the investigation page. |
+| `REVIEW_VERDICT_REQUIRED` | There is no verdict to approve, or a change names no verdict. | Set a verdict, or investigate again. |
 | `REVIEW_VERDICT_INVALID` | The verdict is not one of the four verdicts. | Choose a verdict from the list. |
 | `REVIEW_NOTE_REQUIRED` | The decision needs a reason. | Write why. |
 | `FEEDBACK_NO_VERDICT` | The investigation has no verdict to rate yet. | Wait until it concludes. |
-| `FEEDBACK_NOTE_REQUIRED` | **Disagree** needs a reason. | Write why the verdict is wrong. |
-| `FEEDBACK_ASSESSMENT_INVALID` | The feedback is neither agree nor disagree. | Use **Agree** or **Disagree**. |
-| `ASK_QUESTION_REQUIRED` | The question to Polaris is empty. | Write a question. |
-| `ASK_QUESTION_TOO_LONG` | The question is longer than 500 characters. | Shorten it. |
-| `ASK_LLM_NOT_CONFIGURED` | Polaris has no model to answer with. | Assign a model pool. See [Choose the model Polaris uses](../settings/configure-the-ai-provider.md). |
-| `ASK_REQUIRES_DIRECT_PROVIDER` | The model setting sends the work to executor Nodes, which cannot answer questions. | Assign a model pool the Control Plane can reach. See [Choose the model Polaris uses](../settings/configure-the-ai-provider.md). |
+| `FEEDBACK_NOTE_REQUIRED` | **No** under **Was this verdict right?** needs a reason. | Write why the verdict is wrong. |
+| `FEEDBACK_ASSESSMENT_INVALID` | The feedback is neither yes nor no. | Use **Yes** or **No**. |
+
+## Intelligence and recommended actions
+
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| `POLARIS_SOURCE_NAME_TAKEN` | Another source already has this name. | Give the source another name. |
+| `POLARIS_ACTION_UNREADABLE` | The request for a recommended action cannot be read any more, for example after a restore from an older backup. | Reject the request and ask again from the investigation. |
 
 ## Connectors
 
@@ -58,17 +63,12 @@ The platform's own codes, such as an ended session or a missing permission, are 
 | `CONNECTOR_URL_SCHEME_INVALID` | **Base URL** does not start with http or https. | Correct the address. |
 | `CONNECTOR_URL_PRIVATE_BLOCKED` | **Base URL** is a private or loopback address and private targets are not allowed. | Tick **Allow private-network target** for a SIEM on your own network. |
 
-## Threat intelligence, settings and executors
+## Settings and executors
 
 | Code | Meaning | What to do |
 | --- | --- | --- |
-| `INTEL_MANAGED_BY_FORECAST` | Forecast manages the indicators, so Polaris does not add or revoke them. | Manage them in Forecast, or let analysts manage them in Polaris. See [Threat Intel](../threat-intel/README.md). |
-| `INTEL_INDICATOR_EXISTS` | The realm already holds an indicator with that type and value. | Find it in the list instead. |
 | `AI_API_KEY_MUST_BE_REFERENCE` | An older model setting holds a raw key. | Assign a Smart LLM pool instead. |
-| `COMPUTE_MODE_INVALID` | **Runs on** has a value Polaris does not know. | Choose a listed value. |
 | `EXECUTOR_REQUIRES_NODE_IDENTITY` | A request for work did not come from an enrolled Node. | Only enrolled executor Nodes take investigations. |
-| `EXECUTOR_STEP_CAP_REACHED` | An executor Node asked for more evidence than **Searches per investigation** allows. | Raise the limit in **Settings** if investigations need more. |
-| `EXECUTOR_CONCLUSION_INVALID` | An executor Node sent a verdict Polaris could not accept. The investigation waits for review. | Check the model on the Node. |
 
 ## Next steps
 

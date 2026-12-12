@@ -12,15 +12,17 @@
 * [SIEM Alerts](siem-alerts/README.md)
   * [Triage an alert](siem-alerts/triage-an-alert.md)
 * [Investigations](investigations/README.md)
+  * [Start an investigation](investigations/start-an-investigation.md)
   * [Read an investigation](investigations/read-an-investigation.md)
   * [Ask Polaris about an investigation](investigations/ask-polaris.md)
   * [Export an investigation report](investigations/export-a-report.md)
 * [Review Queue](review-queue/README.md)
-  * [Review an AI verdict](review-queue/review-a-verdict.md)
+  * [Review a verdict](review-queue/review-a-verdict.md)
 * [Indicators](indicators/README.md)
 * [Entities](entities/README.md)
-* [Threat Intel](threat-intel/README.md)
-  * [Add a threat indicator](threat-intel/add-an-indicator.md)
+* [Intelligence](threat-intel/README.md)
+  * [Add a source](threat-intel/add-a-source.md)
+  * [Add your own values](threat-intel/add-an-indicator.md)
 * [ATT&CK Coverage](attack-coverage/README.md)
 
 ## Connect
@@ -39,7 +41,7 @@
 ## Settings
 
 * [Settings](settings/README.md)
-  * [Choose the model Polaris uses](settings/configure-the-ai-provider.md)
+  * [Choose the model and what Polaris may do](settings/configure-the-ai-provider.md)
   * [Record an environment fact](settings/record-an-environment-fact.md)
 
 ## Reference

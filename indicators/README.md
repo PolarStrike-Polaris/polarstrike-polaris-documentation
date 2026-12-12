@@ -2,7 +2,7 @@
 description: "Confirmed Indicators lists the addresses, domains, web addresses, files and hashes that true positive investigations found, with the open alerts that still name them."
 tags: [Polaris, Indicators]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Indicators
@@ -15,20 +15,20 @@ To open it, choose **Operations** in the bar under the top bar, then **Indicator
 
 <figure><picture><source srcset="../.gitbook/assets/polaris-indicators-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-indicators.webp" alt="The Confirmed Indicators page listing addresses, a file hash, a domain and a web address that investigations confirmed, with the investigations that confirmed them and their open alerts"></picture><figcaption><p>Confirmed Indicators</p></figcaption></figure>
 
-1. **Search indicators** finds an indicator by its value or kind.
-2. **198.51.100.23**, like every indicator, opens its entity page, with every alert that names it and what appears alongside it. See [Entities](../entities/README.md).
+1. **Search indicators** finds an indicator by its value.
+2. **192.0.2.77**, like every indicator, opens its entity page, with every alert that names it and what appears alongside it. See [Entities](../entities/README.md).
 3. **3 investigations**, under **Confirmed by**, counts the true positive investigations that named the indicator.
-4. **2 open**, under **Open matches**, counts the alerts naming it that are still **New** or **Triaging**. A red count means the threat is showing up again in your environment. **None** means no open alert names it.
+4. **1 open**, under **Open alerts**, counts the alerts naming it that are still **New** or **Triaging**. A red count means the threat is showing up again in your environment. **None** means no open alert names it.
 
 The other columns:
 
 | Column | What it shows |
 | --- | --- |
-| **Kind** | What the value is, for example an IP address, a domain or a file hash. |
-| **Max severity** | The highest severity among the confirming alerts. The list opens sorted by it, highest first, and holds up to 500 indicators. |
+| **Type** | What the value is, for example an IP address, a domain or a file hash. |
+| **Highest severity** | The highest severity among the confirming alerts. The list opens sorted by it, highest first. |
 | **Last seen** | When the latest confirming alert was raised in the SIEM. |
 
-An indicator stays on the list as long as an alert that names it belongs to a true positive investigation. It leaves the list when that verdict changes, for example after a reviewer overrides it.
+An indicator stays on the list as long as an alert that names it belongs to a true positive investigation. It leaves the list when that verdict changes, for example after a reviewer changes it.
 
 {% hint style="info" %}
 Confirmed indicators also help later investigations: an alert that names one moves up the queue, and its investigation starts with the match as evidence. A user or a host is never an indicator; you find those on [Entities](../entities/README.md).
@@ -50,5 +50,5 @@ Confirmed indicators also help later investigations: an alert that names one mov
 ## Next steps
 
 - [Entities](../entities/README.md)
-- [Threat Intel](../threat-intel/README.md)
-- [Review an AI verdict](../review-queue/review-a-verdict.md)
+- [Intelligence](../threat-intel/README.md)
+- [Review a verdict](../review-queue/review-a-verdict.md)

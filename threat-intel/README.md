@@ -1,67 +1,97 @@
 ---
-description: "Threat Intel lists the threat indicators Polaris investigations check every alert against, managed by Forecast or by your analysts in Polaris."
-tags: [Polaris, Threat Intel]
+description: "Intelligence holds the sources Polaris investigations ask about the addresses, domains, files and links they come across, and the values those sources and your analysts know as malicious."
+tags: [Polaris, Intelligence]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
-# Threat Intel
+# Intelligence
 
-Threat indicators are addresses, domains, web addresses, file hashes, email addresses and other values known to be malicious. Every investigation checks its alert against them before the AI analyst starts: an alert that names a published indicator moves up the queue, and its investigation starts with the match as evidence. **Threat Intel** lists the indicators.
+**Intelligence** is where you decide what Polaris may ask beyond your own records: feeds of known malicious values, reputation services, DNS and registration records, certificates, vulnerability data and the internet. It also holds your own list of malicious values. You choose which cases may use each source, and how much its answers count.
 
-The indicators are managed in one of two places, chosen under **Threat intelligence** in [Settings](../settings/README.md#choose-where-indicators-and-investigations-come-from):
+To open it, choose **Operations** in the bar under the top bar, then **Intelligence**.
 
-- **Forecast**, with its feeds, scoring and decay. Threat Intel is then read only.
-- **Analysts, in Polaris**: your team adds, imports and revokes indicators here.
+| You want to | Read |
+| --- | --- |
+| Know how investigations use intelligence | [How investigations use it](#how-investigations-use-it) |
+| See whether your sources work | [See the sources](#see-the-sources) |
+| Let investigations ask a feed or a service | [Add a source](add-a-source.md) |
+| Look for a value, or remove one | [See the values](#see-the-values) |
+| Add values of your own | [Add your own values](add-an-indicator.md) |
 
-To open it, choose **Operations** in the bar under the top bar, then **Threat Intel**.
+## How investigations use it
+
+Nothing outside is asked until you add a source. After that:
+
+- **Before a case starts**, Polaris compares what its alerts name with every value your feeds and your own list hold. A case that names a known bad value goes ahead of the others and starts with the match as evidence.
+- **While a case runs**, Polaris asks your lookup services about the addresses, domains, files and links that matter to it. It asks only when the answer can tell two explanations apart.
+- **When it weighs the answers**, a source counts as much as the **Reliability** you gave it. Several sources that say the same count more than one, and a verdict that rests on a single weak source stays unsure.
+
+A lookup that was made a short while ago is not repeated: cases share the answer. Every lookup is a record of its case, with the source, the time and the answer.
 
 {% hint style="info" %}
-Threat Intel holds what others know about threats. [Indicators](../indicators/README.md) holds what your own investigations proved. Both help investigations.
+Intelligence holds what others say about a value. [Indicators](../indicators/README.md) holds what your own investigations confirmed. Investigations use both.
 {% endhint %}
 
-## Read indicators managed by Forecast
+### With Forecast
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-intel-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-intel.webp" alt="The Threat Intel page managed by Forecast, with the Managed by Forecast banner, Open Forecast, the search box and the Type and Status filters"></picture><figcaption><p>Threat Intel managed by Forecast</p></figcaption></figure>
+When Forecast is part of your deployment, a line at the top of the page says so. Investigations then use its indicators with their scores and decay, its reports, and what it knows about actors, malware and campaigns, and may ask Forecast for an assessment. There is nothing to connect. Select **Open Forecast** to manage that intelligence. The sources on this page are used beside it.
 
-1. **Managed by Forecast** says that Forecast feeds, scores and ages the indicators, so this page only shows them.
-2. **Open Forecast** opens Forecast, where you manage the indicators and their sources. See the [Forecast documentation](/docs/forecast/README.md).
-3. **Search indicators** finds an indicator by its value, type, source or description.
-4. **Type** keeps one or more kinds of indicator, for example **ip** or **domain**.
-5. **Status** keeps the indicators in force, **Active (published)**, or the **Revoked** ones.
+Polaris also gives something back: when a case ends as a true positive, Forecast records a sighting of the indicators it confirmed.
 
-The table gives each indicator's **Type**, **Severity**, **Confidence** from 0 to 100, **Source**, **Status**, when it **Expires** and when it was **Added**.
+## See the sources
 
-## Manage indicators in Polaris
+<figure><picture><source srcset="../.gitbook/assets/polaris-intel-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-intel.webp" alt="The Intelligence page on Sources with the Forecast line, Add source, the Sources and Values views and the list of feeds and lookup services with their status"></picture><figcaption><p>Sources</p></figcaption></figure>
 
-When analysts manage the indicators in Polaris, the page adds what they need to do it.
+1. **Forecast is part of this deployment** shows when it is. **Open Forecast** takes you there.
+2. **Add source** adds a feed or a service. See [Add a source](add-a-source.md).
+3. **Sources** and **Values** switch between the sources and the values they hold.
+4. **Kind** and **Status** keep the sources you look for. A **Feed** is read on a schedule and its values are kept here. A **Lookup** is asked when a case needs it.
+5. A source opens with everything about it: what it answers, which cases use it, what it receives, and why it failed when it did.
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-intel-local-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-intel-local.webp" alt="The Threat Intel page in local mode with Import CSV, Add indicator and indicators added by analysts, with their source, expiry and the Revoke button"></picture><figcaption><p>Threat Intel managed by analysts</p></figcaption></figure>
+| Status | What it means |
+| --- | --- |
+| **Working** | It answered the last time it was read or asked. |
+| **Reading** | A feed is being read now. |
+| **Nothing read yet** | A feed was added and has not been read for the first time. |
+| **Failing** | The last reading or lookup failed. Open the source to read why. |
+| **Off** | It is saved, but not read or asked. |
 
-1. **Import CSV** adds many indicators at once from text. See [Add a threat indicator](add-an-indicator.md#import-many-indicators).
-2. **Add indicator** adds one indicator. See [Add a threat indicator](add-an-indicator.md#add-one-indicator).
-3. **Source** says whether an indicator was added by hand or imported.
-4. **Expires** is when the indicator stops matching on its own. **Never** means it stays until someone revokes it.
-5. **Revoke** stops an indicator from matching new and queued investigations at once, after you confirm. The row stays on the list, marked **Revoked**, as a record.
+An open source offers **Read now** for a feed, **Edit**, **Turn off** or **Turn on**, and **Delete**. Deleting a feed also removes the values it brought in. What earlier cases found stays with those cases.
+
+The page is live: a status changes as soon as a source answers or fails.
+
+## See the values
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-intel-local-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-intel-local.webp" alt="The Intelligence page on Values with Add value, Import values, the search box, the Source and Type filters and the menu of a value with Remove"></picture><figcaption><p>Values</p></figcaption></figure>
+
+1. **Add value** and **Import values** add to your own list. See [Add your own values](add-an-indicator.md).
+2. **Find an address, domain, link or hash** finds a value by any part of it. **Source** and **Type** keep the values of one source or one type.
+3. **Counts until** is when the value stops counting. A feed's value with no end of its own counts for the days set on the feed, from when it was last seen there.
+4. **Remove** appears when you select a value of your own list, and removes it after you confirm. To drop a value of a feed, turn the feed off or lower its reliability: the next reading would bring the value back.
+
+Values are shown so that they cannot be opened by mistake, for example `evil[.]example`.
 
 ## Who can do what
 
 | Action | Permission |
 | --- | --- |
-| See threat indicators | `polaris_alerts:read` |
-| Add, import and revoke indicators | `polaris_connectors:manage` |
-| Choose who manages the indicators | `polaris_connectors:manage` |
+| See the sources and the values | `polaris_alerts:read` |
+| Add, change, check and delete sources | `polaris_connectors:manage` |
+| Add, import and remove values | `polaris_connectors:manage` |
 
 ## If something goes wrong
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **No indicators yet** | Forecast has not published indicators for your tenant, or no analyst has added one. | In Forecast mode, check the sources in Forecast. Otherwise, add or import indicators. |
-| **Import CSV** and **Add indicator** are missing | Forecast manages the indicators. | Manage them in Forecast, or choose **Analysts, in Polaris** under **Threat intelligence** in [Settings](../settings/README.md). |
-| **Revoke failed** with a reason | The indicator could not be revoked, for example because Forecast now manages the indicators. | Read the reason and reload the page. |
+| **No sources yet** | Nothing was added. | Add a source. DNS, registration records and direct visits need no account. |
+| A source is **Failing** | It could not be reached, refused the key or answered something else than expected. | Open it and read the reason. Correct it with **Edit**, then use **Check source**. |
+| A feed shows 0 values | The file holds nothing Polaris recognizes, or everything in it has ended. | Select **Edit**, choose the **Format** instead of **Recognize it**, and use **Check source** to see what comes out. |
+| **Nothing answers it yet** beside a lookup in **Settings** | No enabled source answers that lookup. | Add one that does. See [What each source answers](add-a-source.md#what-each-source-answers). |
 
 ## Next steps
 
-- [Add a threat indicator](add-an-indicator.md)
-- [Indicators](../indicators/README.md)
+- [Add a source](add-a-source.md)
+- [Add your own values](add-an-indicator.md)
+- [Choose how far Polaris looks](../settings/configure-the-ai-provider.md#choose-how-far-polaris-looks)
 - [Working with other products](../working-with-other-products.md)

@@ -2,7 +2,7 @@
 description: "Every permission Polaris checks, what it lets a person do, which pages need it and which built-in roles hold it."
 tags: [Polaris, Permissions, Reference]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Permissions
@@ -21,7 +21,7 @@ A page you may not open is missing from the Polaris navigation. A button you may
 | **Review Queue** | `polaris_reviews:manage` |
 | **Indicators** | `polaris_investigations:read` |
 | **Entities** | `polaris_alerts:read` |
-| **Threat Intel** | `polaris_alerts:read` |
+| **Intelligence** | `polaris_alerts:read` |
 | **ATT&CK Coverage** | `polaris_alerts:read` |
 | **SIEM Connectors** | `polaris_connectors:read` |
 | **Marketplace** | `polaris_connectors:read` |
@@ -34,21 +34,20 @@ A page you may not open is missing from the Polaris navigation. A button you may
 | --- | --- | --- | --- |
 | `polaris_alerts:read` | Polaris SIEM Alerts Read | Medium | See alerts, the Overview, entities, ATT&CK coverage, threat intelligence and the settings. |
 | `polaris_alerts:manage` | Polaris SIEM Alerts Manage | Medium | Close, suppress and reopen alerts, one at a time or several at once. |
-| `polaris_investigations:read` | Polaris Investigations Read | Medium | See investigations, their timelines, statistics and verdicts, confirmed indicators and environment facts. Ask Polaris about an investigation. Export a report. |
-| `polaris_investigations:manage` | Polaris Investigations Manage | Medium | Start an investigation for an alert, run one again, say whether a verdict was right, and add or delete environment facts. |
-| `polaris_reviews:manage` | Polaris Reviews Manage | High | Open the Review Queue and approve, override or send back a conclusion. |
+| `polaris_investigations:read` | Polaris Investigations Read | Medium | See investigations, the queue, confirmed indicators and environment facts. Ask Polaris about an investigation. Export a report. |
+| `polaris_investigations:manage` | Polaris Investigations Manage | Medium | Start an investigation, run one again, ask for a recommended action, say whether a verdict was right, and add or delete environment facts. |
+| `polaris_reviews:manage` | Polaris Reviews Manage | High | Open the Review Queue, approve or change a verdict, have a case investigated again, and approve a recommended action somebody else asked for. |
 | `polaris_connectors:read` | Polaris Connectors Read | Medium | See connectors, their health and poll history, and the Marketplace. |
-| `polaris_connectors:manage` | Polaris Connectors Manage | High | Connect, edit, test, poll, pause, resume and delete connectors. Build custom connectors. Add, import and revoke threat indicators. Change the settings and check the model. Decide whether the Control Plane runs investigations. |
+| `polaris_connectors:manage` | Polaris Connectors Manage | High | Connect, edit, test, poll, pause, resume and delete connectors. Build custom connectors. Add, change and check sources of intelligence, and manage your own list of values. Change the settings and check the model. Decide whether the Control Plane runs investigations. |
 
 ## Built-in roles
 
 | Role | Polaris permissions |
 | --- | --- |
-| `super_admin` | All of them. |
-| `realm_owner` | All of them. |
-| `security_admin` | All of them. |
-| `security_analyst` | `polaris_alerts:read`, `polaris_alerts:manage`, `polaris_investigations:read`, `polaris_investigations:manage`, `polaris_reviews:manage`, `polaris_connectors:read`. An analyst works the queue but cannot change connectors or settings. |
-| `auditor` | `polaris_alerts:read`, `polaris_investigations:read`, `polaris_connectors:read`. Read only. |
+| **Platform administrator** | All of them. |
+| **Realm administrator** | All of them. |
+| **Security engineer** | All of them. |
+| **Security analyst** | `polaris_alerts:read`, `polaris_alerts:manage`, `polaris_investigations:read`, `polaris_investigations:manage`, `polaris_reviews:manage`, `polaris_connectors:read`. An analyst works the queue but cannot change connectors or settings. |
 
 ## Permissions from the platform and other products
 
@@ -56,8 +55,8 @@ A page you may not open is missing from the Polaris navigation. A button you may
 | --- | --- |
 | `nodes:read` | Opening **Investigation Fabric**. |
 | `nodes:manage` | Changing the executor settings on the **Polaris** tab of a Node Policy. |
-| `llm:read`, `llm:manage` | Seeing and changing which Smart LLM pool Polaris uses. See [Choose the model Polaris uses](../settings/configure-the-ai-provider.md). |
-| `discover:read` | **Open result in Discover** on an investigation step. This needs Atlas. |
+| `llm:read`, `llm:manage` | Seeing and changing which Smart LLM pool Polaris uses. See [Choose the model and what Polaris may do](../settings/configure-the-ai-provider.md). |
+| `discover:read` | Opening a search of an investigation in Discover. This needs Atlas. |
 
 ## Next steps
 

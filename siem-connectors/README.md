@@ -22,14 +22,14 @@ To open it, choose **Connect** in the bar under the top bar, then **SIEM Connect
 
 ## See your connectors
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-connectors-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-connectors.webp" alt="The SIEM Connectors page with the search box, the Kind, State and Health filters, Browse marketplace and the Atlas connector with its health and the alerts it fetched"></picture><figcaption><p>SIEM Connectors</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/polaris-connectors-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-connectors.webp" alt="The SIEM Connectors page with the search box, the Kind, State and Health filters, Browse marketplace and the connectors with their health and the alerts they fetched"></picture><figcaption><p>SIEM Connectors</p></figcaption></figure>
 
 1. **Search connectors** finds a connector by name or kind.
 2. **Kind** keeps the connectors of one SIEM, for example **Atlas**.
 3. **State** keeps **Active** or **Paused** connectors. A paused connector neither fetches alerts nor writes decisions back.
 4. **Health** keeps connectors by the outcome of their last poll, for example **Ok**.
 5. **Browse marketplace** opens the [Marketplace](../marketplace/README.md), where you add a connector.
-6. **PolarStrike Atlas (local Control Plane)**, like every connector name, opens the connector. See [Open a connector](#open-a-connector).
+6. **PolarStrike Atlas**, like every connector name, opens the connector. See [Open a connector](#open-a-connector).
 
 **Alerts fetched** counts every alert the connector has brought in since it was created. To poll several connectors at once, tick them and select **Poll 2 now**, where the number is how many active connectors you ticked.
 

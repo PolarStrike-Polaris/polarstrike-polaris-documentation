@@ -1,13 +1,15 @@
 ---
-description: "Give a Node the executor role, point it at a local model, and let it run Polaris investigations, for sites where the model must stay on a given host or network."
+description: "Give a Node the executor role and point it at a local model, so that Polaris investigations use a model that must stay on a given host or network."
 tags: [Polaris, Investigation Fabric, Node]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Run investigations on executor Nodes
 
-An executor Node runs Polaris investigations next to a model on its own host or network, for example a GPU server or an air-gapped site where the Control Plane may not call a model. The Node takes queued investigations from the Control Plane, asks its local model, and sends each step back. The searches themselves still run on the Control Plane.
+An executor Node lets investigations use a model on its own host or network, for example a GPU server or an isolated site the Control Plane cannot call. The Node takes queued investigations, puts their questions to its local model and sends the answers back. The Control Plane does everything else: it plans the case, runs the lookups, keeps the record and decides. The Node never sees your connectors, their credentials or your Telemetry beyond what a question contains.
+
+Every answer is saved as it arrives. When a Node stops, the next one, or the Control Plane, goes on from there.
 
 ## Before you begin
 
@@ -28,8 +30,10 @@ An executor Node runs Polaris investigations next to a model on its own host or 
 
 ## Choose where investigations run
 
-- To let both the Control Plane and the executor Nodes run investigations, keep local execution on in the [Investigation Fabric](README.md#choose-whether-the-control-plane-runs-investigations), and **Runs on** under **Compute** in [Settings](../settings/README.md#choose-where-indicators-and-investigations-come-from) on **The Control Plane**.
-- To run investigations on executor Nodes only, select **Disable local execution** on the Investigation Fabric and confirm, or set **Runs on** to **Executor Nodes only (air-gapped)**.
+- To let both the Control Plane and the executor Nodes run investigations, keep local execution on in the [Investigation Fabric](README.md#choose-whether-the-control-plane-runs-investigations), and **Called from** under **Compute** in [Settings](../settings/configure-the-ai-provider.md#choose-where-the-model-is-called-from) on **The Control Plane**.
+- To run investigations on executor Nodes only, select **Disable local execution** on the Investigation Fabric and confirm, or set **Called from** to **Executor Nodes only**. Questions asked on an investigation page then get no answer, because the Control Plane answers those.
+
+A Node takes as many investigations at once as its model keeps up with: it starts with a few, adds more while the model answers quickly and takes some back when it slows down. When the model stops answering, the Node gives its cases back and tries again a little later.
 
 ## Check that the Node runs investigations
 
@@ -42,7 +46,7 @@ An executor Node runs Polaris investigations next to a model on its own host or 
 | Action | Permission |
 | --- | --- |
 | Change the executor settings in a Node Policy | `nodes:manage` |
-| Turn local execution on or off, or change **Runs on** | `polaris_connectors:manage` |
+| Turn local execution on or off, or change **Called from** | `polaris_connectors:manage` |
 
 ## If something goes wrong
 
@@ -51,10 +55,10 @@ An executor Node runs Polaris investigations next to a model on its own host or 
 | **Correct the executor settings.** when you save the Node Policy | A field on the **Polaris** tab is not valid. | Correct the field marked in red. |
 | Investigations stay **Queued** | No executor Node is online, and the Control Plane does not run investigations. | Check the Node's health, or turn local execution on. |
 | **No investigations run on this node yet** | The Node has not taken an investigation yet. | Check its Node Policy gives it the executor role, and that investigations are queued. |
-| Investigations on the Node end without a verdict | The Node cannot reach its local model. | Check **LLM base URL** and **Model** from the Node's host. |
+| The Node takes investigations and gives them back | The Node cannot reach its local model. | Check **LLM base URL** and **Model** from the Node's host. |
 
 ## Next steps
 
 - [Investigation Fabric](README.md)
-- [Choose the model Polaris uses](../settings/configure-the-ai-provider.md)
+- [Choose the model and what Polaris may do](../settings/configure-the-ai-provider.md)
 - [Investigations](../investigations/README.md)

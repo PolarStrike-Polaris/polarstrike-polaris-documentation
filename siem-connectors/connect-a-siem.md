@@ -54,7 +54,7 @@ Choose **Connect** in the bar under the top bar, then **Marketplace**, and selec
 2. **Base URL** is the address of the SIEM's API, starting with https, for example https://siem.example.com:8089.
 3. **Credentials**: choose the secret that holds the credential, or **Create new secret** to store it now. Only a stored secret is accepted: a credential pasted as text is refused.
 4. **Poll interval (seconds)** is how often Polaris asks for new alerts, 15 seconds or more.
-5. **Initial backfill** is how far back the first poll fetches existing alerts: keep **Preset** and choose from **Last hour** to **Last 30 days** in the list beside it, or choose **Custom duration** or **All history**. Each poll fetches up to 200 alerts, so a long backfill arrives over several polls.
+5. **Initial backfill** is how far back the first poll fetches existing alerts: choose from **Last hour** to **Last 30 days**, **Custom duration** or **All history**. Each poll fetches up to 200 alerts, so a long backfill arrives over several polls.
 6. **Allow private-network target** lets Polaris call a SIEM on a private or local address. It is refused otherwise. Tick it only for a SIEM on your own network that you trust.
 7. **Skip TLS certificate verification (self-signed SIEM)** accepts any certificate from the SIEM, including one an attacker presents. Use it only for a lab SIEM; in production, make the SIEM's certificate trusted instead.
 8. **Connect** saves the connector. The message **Connector saved** confirms it and **SIEM Connectors** opens.

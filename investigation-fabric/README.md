@@ -1,13 +1,15 @@
 ---
-description: "The Investigation Fabric shows where Polaris alerts come from, which Nodes and whether the Control Plane run investigations, and the Node Policy the Control Plane takes its settings from."
+description: "The Investigation Fabric shows where Polaris alerts come from, whose model works on investigations, the Control Plane or executor Nodes, and the Node Policy the Control Plane takes its settings from."
 tags: [Polaris, Investigation Fabric, Node]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Investigation Fabric
 
-Investigations run on the Control Plane, on executor Nodes, or on both. The **Investigation Fabric** shows the whole picture: the connectors alerts come from, the Nodes that can run investigations, and whether the Control Plane runs them itself. It is also where you turn the Control Plane's own investigations on or off.
+The model that works on an investigation is called by the Control Plane, by executor Nodes beside a model of their own, or by both. The **Investigation Fabric** shows the whole picture: the connectors alerts come from, the Nodes that take investigations, and whether the Control Plane takes them itself. It is also where you turn the Control Plane's own investigations on or off.
+
+Wherever the model is, the Control Plane plans each case, runs its lookups, keeps its record and makes its decisions.
 
 To open it, choose **Infrastructure** in the bar under the top bar, then **Investigation Fabric**.
 
@@ -34,7 +36,7 @@ Below the topology, **Nodes** lists the Nodes whose Node Policy gives them the e
 With local execution off and no executor Node online, investigations stay **Queued** until a Node comes online. The confirmation asks you to acknowledge this before you continue.
 {% endhint %}
 
-**Runs on** under **Compute** in [Settings](../settings/README.md#choose-where-indicators-and-investigations-come-from) also keeps the Control Plane out: when it is **Executor Nodes only (air-gapped)**, the Control Plane runs no investigation, whatever this panel says.
+**Called from** under **Compute** in [Settings](../settings/configure-the-ai-provider.md#choose-where-the-model-is-called-from) also keeps the Control Plane out: when it is **Executor Nodes only**, the Control Plane calls no model, whatever this panel says.
 
 ## Who can do what
 
@@ -57,5 +59,5 @@ With local execution off and no executor Node online, investigations stay **Queu
 ## Next steps
 
 - [Run investigations on executor Nodes](run-on-executor-nodes.md)
-- [Choose the model Polaris uses](../settings/configure-the-ai-provider.md)
+- [Choose the model and what Polaris may do](../settings/configure-the-ai-provider.md)
 - [Enroll a Node](/docs/platform/infrastructure/enroll-a-node.md)

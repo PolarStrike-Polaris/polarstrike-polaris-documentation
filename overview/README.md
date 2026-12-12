@@ -2,7 +2,7 @@
 description: "Read the Polaris Overview: open alerts, the investigation pipeline, the review backlog, verdicts, noisy rules, outcomes and the weekly digest."
 tags: [Polaris, Overview]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # Overview
@@ -20,11 +20,11 @@ To open it, choose **Operations** in the bar under the top bar, then **Overview*
 
 ## Read the headline panels
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-overview-panels-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-overview-panels.webp" alt="The Polaris Overview with the Open alerts, Awaiting review and Closed by the engine panels, the alerts and outcomes per day chart, the verdicts chart and the Export button"></picture><figcaption><p>The top of the Overview</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/polaris-overview-panels-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-overview-panels.webp" alt="The Polaris Overview with the Open alerts, Awaiting review and Closed by Polaris panels, the alerts and outcomes per day chart, the verdicts chart and the Export button"></picture><figcaption><p>The top of the Overview</p></figcaption></figure>
 
 1. **Open alerts** counts the alerts that are **New** or **Triaging**, the work still open. Select a panel to open the list behind it, here **SIEM Alerts** filtered to those two statuses.
 2. **Awaiting review** counts the conclusions that apply only after a person decides. It opens the [Review Queue](../review-queue/README.md). The number turns amber when anything waits.
-3. **Closed by the engine** is the share of the last 30 days' decisions that Polaris made on its own, without a person.
+3. **Closed by Polaris** is the share of the last 30 days' decisions that Polaris made on its own, without a person.
 4. **Alerts and outcomes per day (count)** shows, for each of the last 14 days in UTC, how many alerts came in, how many investigations concluded and how many were escalated.
 5. **Verdicts of concluded investigations (count)** splits the concluded investigations by verdict. Select a slice to open the investigations with that verdict.
 6. **Export** downloads the page as a PDF report.
@@ -38,7 +38,7 @@ The six panels at the top:
 | **Awaiting review** | Conclusions that wait for a person. |
 | **Connectors** | Enabled connectors out of all connectors, and how many are degraded. The panel turns red when one is degraded. |
 | **Time to conclude** | The average time an investigation took, over the investigations concluded in the last 7 days. |
-| **Closed by the engine** | The share of decisions in the last 30 days that Polaris took on its own. |
+| **Closed by Polaris** | The share of decisions in the last 30 days that Polaris took on its own. |
 
 **Updated** next to **Export** says how fresh the numbers are. The page refreshes on its own.
 
@@ -49,7 +49,7 @@ The six panels at the top:
 1. **Alerts by state (count)** shows how many alerts are in each status, from **New** to **Suppressed**. Select a bar to open **SIEM Alerts** filtered to that status.
 2. **Investigations by state (count)** does the same for investigations. **In review** is the bar for investigations that are **Awaiting review**.
 3. **Noisiest rules** lists the rules that raised the most alerts in the last 30 days. The badge gives each rule's false positive share. See [Find noisy rules](#find-noisy-rules).
-4. **Operating outcomes** sums up what Polaris did for the SOC: alerts escalated in the last 7 days, how often reviewers agreed with the AI verdict, an estimate of the analyst time saved, and the share of alerts that got an investigation.
+4. **Operating outcomes** sums up what Polaris did for the SOC: alerts escalated in the last 7 days, how often reviewers agreed with the verdict, an estimate of the analyst time saved, and the share of alerts that got an investigation.
 5. **Weekly digest** gives the figures of the last 7 days: alerts fetched, investigations concluded and escalated, decisions Polaris took on its own and those people took, analyst agreement and time reclaimed.
 6. **Copy as Markdown** copies the whole digest, with the verdicts of the week and the noisiest rules, so you can paste it into a report or a chat.
 

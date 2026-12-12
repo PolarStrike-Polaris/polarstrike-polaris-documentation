@@ -2,7 +2,7 @@
 description: "What each alert status, investigation status, verdict and review decision in Polaris means, and what changes it."
 tags: [Polaris, Reference]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-12"
 ---
 
 # States and verdicts
@@ -17,7 +17,7 @@ Polaris shows the same statuses on every page: in tables, filters, badges and th
 | **Triaging** | An investigation is working on it, or waits for a person's review. | Polaris, when the investigation starts. | Acknowledged |
 | **Investigated** | Its investigation ended as **Inconclusive** after a person's review. | A review decision. | Acknowledged |
 | **Escalated** | A confident true positive, handed to the SOC. | Polaris, or an analyst's review. | Acknowledged |
-| **Closed** | Finished. | **Close**, or Polaris closing a confident benign verdict when you allow it. | Closed |
+| **Closed** | Finished. | **Close**, or Polaris closing a harmless alert when you allow it. | Closed |
 | **Suppressed** | Put aside as noise. | **Suppress**. | Closed |
 
 The table shows the Atlas connector. Each SIEM has its own words for these statuses; the connector translates them. The alert page's **Write-back** says whether the last status reached the SIEM.
@@ -26,12 +26,12 @@ The table shows the Atlas connector. Each SIEM has its own words for these statu
 
 | Status | Meaning |
 | --- | --- |
-| **Queued** | Waiting for its turn. **Order** and **At once** in [Settings](../settings/README.md) decide when it runs. |
-| **Running** | The AI analyst is gathering evidence. |
-| **Awaiting review** | Concluded, but the conclusion applies only after a person decides. It is in the [Review Queue](../review-queue/README.md). |
+| **Queued** | Waiting for its turn. See [Watch the queue](../investigations/README.md#watch-the-queue). |
+| **Running** | Polaris is working on it. |
+| **Awaiting review** | Polaris is done, but the verdict applies only after a person decides. It is in the [Review Queue](../review-queue/README.md). |
 | **Concluded** | Finished with a final verdict. |
-| **Escalated** | A true positive at or above **Confidence to escalate**, handed to the SOC. |
-| **Failed** | The run could not finish. **Re-investigate** runs it again. |
+| **Escalated** | A true positive Polaris was sure enough of, or a person confirmed, handed to the SOC. |
+| **Failed** | The run could not finish. **Investigate again** runs it again. |
 
 ## Verdicts
 
@@ -42,27 +42,30 @@ The table shows the Atlas connector. Each SIEM has its own words for these statu
 | **Benign true positive** | The activity happened and matches the rule, but it is allowed or expected. |
 | **Inconclusive** | The evidence does not support a decision. |
 
-**No AI verdict** in the Review Queue means the AI analyst could not run, for example because the model did not answer. Polaris then never invents a verdict: the investigation waits for a person.
+A case without a verdict in the Review Queue means Polaris could not reach one, for example because the model did not answer for an hour. It then never invents one: a person decides.
 
 ## What happens after a verdict
 
 | When | Then |
 | --- | --- |
-| **False positive** or **Benign true positive**, **Close benign verdicts automatically** is on and the confidence reaches **Confidence to close** | The investigation is **Concluded** and the alert **Closed**. |
-| **True positive** and the confidence reaches **Confidence to escalate** | The investigation and the alert are **Escalated**, and the SOC is notified. |
+| **False positive** or **Benign true positive**, Polaris may close cases of this severity, and the confidence reaches **To close an alert** | The investigation is **Concluded** and its alerts **Closed**. |
+| **True positive**, Polaris may escalate cases of this severity, and the confidence reaches **To escalate a threat** | The investigation and its alerts are **Escalated**, and the SOC is notified. |
+| The case is a question | It is **Concluded** with its answer. |
 | Anything else | The investigation is **Awaiting review**. |
 
-Before Polaris acts on its own, it checks the conclusion against its own records. When something does not add up, for example the evidence holds text that tries to give the AI orders, or the summary names an indicator no evidence contains, it records a note on the **Reasoning timeline** and the investigation waits for review instead. Text planted in a log can stop an automatic close, never an escalation.
+The severity is the highest of what the alerts say and what Polaris judged, so a case is never treated as milder than its alerts.
 
-The thresholds are in [Settings](../settings/configure-the-ai-provider.md#set-what-polaris-decides-on-its-own).
+Before Polaris acts on its own, it checks the verdict against the record of the case. When something does not add up, for example the evidence holds text that tries to give orders, or the summary names an address no evidence contains, it adds a note to the **Record** and the case waits for a person instead. Text planted in a log can stop an automatic close, never an escalation.
+
+What Polaris may decide is set in [Settings](../settings/configure-the-ai-provider.md#set-what-polaris-decides-on-its-own).
 
 ## Review decisions
 
 | Button | Result |
 | --- | --- |
-| **Approve conclusion** | The AI verdict becomes final. |
-| **Override verdict** | Your verdict becomes final, with your reason. |
-| **Send back for a fresh run** | The investigation runs again with your guidance. |
+| **Approve verdict** | The verdict from Polaris becomes final. |
+| **Change verdict** or **Set verdict** | Your verdict becomes final, with your reason. |
+| **Investigate again** | The case starts from the beginning with your note. |
 
 When a review makes a verdict final, the alert follows it:
 
@@ -79,8 +82,19 @@ When a review makes a verdict final, the alert follows it:
 | **Active** | Polls on its interval and writes statuses back. |
 | **Paused** | Neither polls nor writes back until **Resume**. |
 
+## Requested actions
+
+| State | Meaning |
+| --- | --- |
+| **Waits for approval** | Somebody asked for a recommended action. Another person decides in **Approvals**. |
+| **Approved** | It was approved. |
+| **Approved and carried out** | It was approved, and the Atlas playbooks that match it were started, or the decision was written down for a person to carry out. |
+| **Rejected** | It was refused. The reason is in **Approvals**. |
+| **Expired** | Nobody decided within seven days. |
+| **Withdrawn** | The person who asked took it back. |
+
 ## Next steps
 
 - [Investigations](../investigations/README.md)
-- [Review an AI verdict](../review-queue/review-a-verdict.md)
+- [Review a verdict](../review-queue/review-a-verdict.md)
 - [Error codes](error-codes.md)
