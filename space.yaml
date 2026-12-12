@@ -1,6 +1,7 @@
 # How this space is presented on the documentation home. Staff reads it on every import.
 description: "Choose what Polaris may settle on its own, read the queries and evidence behind each verdict, and accept or escalate what it recommends."
 tagline: "AI triage and investigation of alerts"
-group: "Technologies"
-order: 5
-accent: ai-soc
+group: "Cybersecurity"
+order: 3
+platform: "PolarStrike Security Platform"
+layer: "technology"
