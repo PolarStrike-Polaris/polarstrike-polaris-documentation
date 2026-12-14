@@ -1,8 +1,8 @@
 ---
-description: "Open a SIEM alert in Polaris, read its details, entities, ATT&CK techniques and source event, then investigate, close, suppress or reopen it."
+description: "Open a SIEM alert in Polaris, read its details, entities, ATT&CK techniques, what matched and the source event, then investigate, close, suppress or reopen it."
 tags: [Polaris, SIEM Alerts, Triage]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-13"
 ---
 
 # Triage an alert
@@ -27,13 +27,49 @@ After **Close**, **Suppress** or **Reopen**, a message confirms the change, and 
 
 ## Look at the evidence
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-alert-evidence-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-alert-evidence.webp" alt="The Entities, MITRE ATT&CK and Source event sections of an alert, with a host, a user and an address to open"></picture><figcaption><p>Entities, techniques and the source event</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/polaris-alert-evidence-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-alert-evidence.webp" alt="The Entities, MITRE ATT&CK and Source event sections of an alert, with a host, a user and an address to open, each technique by its name and the event as JSON"></picture><figcaption><p>Entities, techniques and the source event</p></figcaption></figure>
 
 1. **Entities** lists the hosts, users, addresses, file hashes, web addresses and processes the alert names, with the part each plays, such as the affected host or the acting user. Select one to see every alert that names it. See [Entities](../entities/README.md).
-2. **MITRE ATT&CK** lists the techniques the SIEM mapped the alert to.
-3. **Source event** shows the alert exactly as the SIEM sent it. Use it when you need a field Polaris does not show elsewhere.
+2. **MITRE ATT&CK** names each tactic and technique the SIEM mapped the alert to, for example **Command and Scripting Interpreter: PowerShell** for T1059.001. Select a technique to read it on the MITRE ATT&CK website, in a new tab.
+3. **Source event** shows the alert exactly as the SIEM sent it, as JSON. Use it when you need a field Polaris does not show elsewhere.
 
 **No extracted entities** means the alert names no user, host or other value Polaris can follow. For an Atlas alert, they come from the group, the entity or the row the Detection Rule fired on, so a rule that only counts events names none.
+
+## See what matched
+
+**What matched** shows what the source reported about the match. For an alert from an Atlas Detection Rule, that is the events the rule found and the records the alert keeps.
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-alert-matched-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-alert-matched.webp" alt="The What matched section of an Atlas alert, with the count, the window, the rule's query, Search every match and the records the alert keeps"></picture><figcaption><p>What matched</p></figcaption></figure>
+
+1. **Matched** counts the events the Detection Rule found.
+2. **Window** gives the time the rule searched, and how long it was.
+3. **Records kept** says how many of those events the alert holds. **A sample** means it holds some of them, not all.
+4. The rule's query, as it ran.
+5. **Search every match**, beside the search, opens Discover with the query and the window, so you see every event and not only the ones kept.
+6. Select a record to open it in Discover.
+
+### What matched for other SIEMs
+
+An alert from another SIEM shows **What matched** too, filled from what that SIEM sends with the alert.
+
+<figure><picture><source srcset="../.gitbook/assets/polaris-alert-matched-siem-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-alert-matched-siem.webp" alt="The What matched section of a Google Chronicle alert, with the detection window, the rule's type, version, risk score and labels, and the events the detection joined"></picture><figcaption><p>What matched for a Google Chronicle alert</p></figcaption></figure>
+
+1. **Window** gives the time the detection covers, and how long it was.
+2. **Labels** are the ones the rule's author gave it, such as its tactic and techniques.
+3. Each event the detection joined, newest first. Select one to read all of it, as Google Chronicle sent it.
+
+Each SIEM sends something different:
+
+| SIEM | What matched shows |
+| --- | --- |
+| **Splunk Enterprise Security** | The window the correlation search read, the security domain and the drill-down search, in SPL. |
+| **Elastic Security** | The rule type, the rule's query in its language (KQL, Lucene, EQL or ES\|QL) and its Indexes. A threshold rule adds the count and what it grouped by. The event the rule matched is one row. |
+| **Microsoft Sentinel** | The number of alerts in the incident, its first and last activity, the products that raised them, the analytic rules and the labels. |
+| **IBM QRadar** | The events and flows, the offense's first and last activity, what the offense is indexed on (for example **Username: l.becker**), its magnitude, credibility and relevance, its rules, categories and log sources. |
+| **Google Chronicle** | The detection window, the rule type, version and risk score, the rule's labels and the events the detection joined. |
+| **Sumo Logic Cloud SIEM** | The signals of the insight, the time from the first signal to the last and the entity. |
+
+A SIEM that sends none of these shows no **What matched**, only its **Source event**.
 
 ## Who can do what
 

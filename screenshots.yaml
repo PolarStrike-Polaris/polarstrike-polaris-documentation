@@ -131,13 +131,57 @@
   clock: "2026-12-10T10:12:00Z"
   mocks: *alert
   steps:
-    - scroll: "role=heading[name='Source event']"
+    - scroll: "role=heading[name='Entities']"
   callouts:
     - {target: "role=link[name=/FIN-WS-042/] >> visible=true", side: right}
-    - {target: "main :text-is('T1059.001')", side: right}
+    - {target: "main >> role=link[name=/^T1059\\.001 Command/]", side: right}
     - {target: "role=heading[name='Source event']", side: right}
-  alt: "The Entities, MITRE ATT&CK and Source event sections of an alert, with a host, a user and an address to open"
+  alt: "The Entities, MITRE ATT&CK and Source event sections of an alert, with a host, a user and an address to open, each technique by its name and the event as JSON"
   caption: "Entities, techniques and the source event"
+- file: polaris-alert-matched.webp
+  route: /console/polaris/alerts/0193b2a4-5d1c-7e00-9f00-000000000102
+  wait_for: "role=heading[name='What matched']"
+  clock: "2026-12-10T10:12:00Z"
+  mocks:
+    - match: "**/api/v1/polaris/siem-alerts/0193b2a4-5d1c-7e00-9f00-000000000102*"
+      file: .capture/siem-alert-atlas.json
+    - match: "**/api/v1/polaris/indicators*"
+      file: .capture/siem-alert-indicators.json
+    - match: "**/api/v1/polaris/stream"
+      file: .capture/stream.sse
+  steps:
+    - scroll: "role=heading[name='What matched']"
+    - wait_for: "#matched table tbody tr"
+  callouts:
+    - {target: "#matched :text-is('Matched')", side: left}
+    - {target: "#matched :text-is('Window')", side: left}
+    - {target: "#matched :text-is('Records kept')", side: left}
+    - {target: "#matched :text-is('The query of PowerShell download cradle')", side: left}
+    - {target: "role=link[name='Search every match']", side: bottom}
+    - {target: "#matched table tbody tr >> nth=0", side: left}
+  alt: "The What matched section of an Atlas alert, with the count, the window, the rule's query, Search every match and the records the alert keeps"
+  caption: "What matched"
+
+- file: polaris-alert-matched-siem.webp
+  route: /console/polaris/alerts/0193b2a4-5d1c-7e00-9f00-000000000103
+  wait_for: "role=heading[name='What matched']"
+  clock: "2026-12-10T10:12:00Z"
+  mocks:
+    - match: "**/api/v1/polaris/siem-alerts/0193b2a4-5d1c-7e00-9f00-000000000103*"
+      file: .capture/siem-alert-chronicle.json
+    - match: "**/api/v1/polaris/indicators*"
+      file: .capture/siem-alert-indicators.json
+    - match: "**/api/v1/polaris/stream"
+      file: .capture/stream.sse
+  steps:
+    - scroll: "role=heading[name='What matched']"
+    - wait_for: "#matched table tbody tr"
+  callouts:
+    - {target: "#matched :text-is('Window')", side: left}
+    - {target: "#matched :text-is('Labels')", side: left}
+    - {target: "#matched table tbody tr >> nth=0", side: left}
+  alt: "The What matched section of a Google Chronicle alert, with the detection window, the rule's type, version, risk score and labels, and the events the detection joined"
+  caption: "What matched for a Google Chronicle alert"
 
 # Investigations (investigations/README.md, investigations/start-an-investigation.md)
 - file: polaris-investigations-list.webp
@@ -507,7 +551,7 @@
     - match: "**/api/v1/polaris/intel/sources/check"
       file: .capture/intel-check.json
   callouts:
-    - {target: "main :text-is('Forecast is part of this deployment')", side: right}
+    - {target: "main :text-is('Part of this deployment')", side: right}
     - {target: "role=button[name='Add source']", side: left}
     - {target: "main :text-is('Values') >> nth=0", side: bottom}
     - {target: "role=button[name=/^Kind/]", side: top}
@@ -603,7 +647,7 @@
     - {target: "role=button[name=/^Last seen:/]", side: top}
     - {target: "main >> role=link[name=/T1059.001/]", side: right}
     - {target: "main :text-is('1 confirmed') >> nth=0", side: right}
-  alt: "The ATT&CK Coverage page listing techniques with their confirmed alerts, alert count, maximum severity and last sighting"
+  alt: "The ATT&CK Coverage page listing techniques by number and name, with their confirmed alerts, alert count, maximum severity and last sighting"
   caption: "ATT&CK Coverage"
 
 # SIEM Connectors (siem-connectors/README.md). Opened only.

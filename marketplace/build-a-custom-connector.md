@@ -2,7 +2,7 @@
 description: "Build a custom Polaris connector for any SIEM with an HTTP and JSON alert API: how to reach it, how to sign in, and which of its fields become the alert's title, rule, severity and entities."
 tags: [Polaris, Marketplace, SIEM Connectors]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-13"
 ---
 
 # Build a custom connector
@@ -37,6 +37,8 @@ On the **Marketplace**, select **Build custom**, then fill in the sheet from the
 
 1. **External id field** is the field that names each alert uniquely. Polaris uses it to bring each alert in only once. It is required.
 2. **Title field**, **Rule name field**, **Description field** and **MITRE field** fill the alert's title, rule, description and ATT&CK techniques. Without a rule name, the alert's **Rule** reads **Not reported** and noisy rules cannot be found on the Overview.
+
+   A field name can step into the alert: `detection.ruleName` reads `ruleName` inside `detection`, and inside a list it reads the first item that has it. A name that holds dots itself, such as Elastic's `kibana.alert.rule.name`, is read as one name. For **MITRE field**, give the field that holds the techniques: Polaris finds every technique id in it, such as T1059.001, whether it is a text, a list or a list of objects, and leaves out anything that is not one.
 3. **Severity strategy** turns the SIEM's severity into a score from 0 to 100: **Label-to-score map** for words such as high or low, one label:score pair per line; **Number with a scale** for a number, multiplied by **Scale ×**, for example 10 for a scale of 0 to 10; or **Always the default score** for the same score on every alert. **Default score** applies when the field is missing.
 4. **Entities** lists the fields that name a user, host, IP address, hash, web address or process. For each, give the field, choose its kind and, if you like, a role such as source. Select **Add entity** for another row. Entities fill the [Entities](../entities/README.md) page and let Polaris link related alerts.
 

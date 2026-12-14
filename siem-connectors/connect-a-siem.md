@@ -2,7 +2,7 @@
 description: "Connect Splunk, Elastic Security, QRadar, Sentinel, Chronicle, Sumo Logic or any HTTP and JSON alert API to Polaris, with the credential kept in the secret store."
 tags: [Polaris, SIEM Connectors]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-05"
+updatedAt: "2026-12-13"
 ---
 
 # Connect an external SIEM
@@ -63,7 +63,9 @@ Then select the connector and use **More actions**, **Test connection** to check
 
 ## What Polaris takes from each alert
 
-Each connector maps fields of the SIEM's alert to the alert in Polaris: the title, the rule name, the description, the severity on a scale of 0 to 100, the ATT&CK techniques, and the users, hosts and addresses involved. What a SIEM does not send stays empty in Polaris. For example, the **Elastic Security** connector takes the host name, the user name and the source and destination IP addresses, so its alerts fill [Entities](../entities/README.md).
+Each connector maps fields of the SIEM's alert to the alert in Polaris: the title, the rule name, the description, the severity on a scale of 0 to 100, the ATT&CK techniques, and the users, hosts and addresses involved. What a SIEM does not send stays empty in Polaris. For example, the **Elastic Security** connector takes the host name, the user name and the source and destination IP addresses, so its alerts fill [Entities](../entities/README.md). An address is taken only when it is one: a **QRadar** offense indexed on a user name names no address.
+
+What each SIEM says about the match shows on the alert under **What matched**. See [What matched for other SIEMs](../siem-alerts/triage-an-alert.md#what-matched-for-other-siems).
 
 To change what a connector takes, build a custom connector from it. See [Build a custom connector](../marketplace/build-a-custom-connector.md).
 

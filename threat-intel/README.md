@@ -2,7 +2,7 @@
 description: "Intelligence holds the sources Polaris investigations ask about the addresses, domains, files and links they come across, and the values those sources and your analysts know as malicious."
 tags: [Polaris, Intelligence]
 publishedAt: "2026-11-20"
-updatedAt: "2026-12-12"
+updatedAt: "2026-12-13"
 ---
 
 # Intelligence
@@ -35,16 +35,16 @@ Intelligence holds what others say about a value. [Indicators](../indicators/REA
 
 ### With Forecast
 
-When Forecast is part of your deployment, a line at the top of the page says so. Investigations then use its indicators with their scores and decay, its reports, and what it knows about actors, malware and campaigns, and may ask Forecast for an assessment. There is nothing to connect. Select **Open Forecast** to manage that intelligence. The sources on this page are used beside it.
+When Forecast is part of your deployment, a row at the top of the page says so and counts the live indicators investigations use. Investigations then use its indicators with their scores and decay, its reports, and what it knows about actors, malware and campaigns, and may ask Forecast for an assessment. There is nothing to connect. Select **Open Forecast** to manage that intelligence. The sources on this page are used beside it.
 
 Polaris also gives something back: when a case ends as a true positive, Forecast records a sighting of the indicators it confirmed.
 
 ## See the sources
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-intel-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-intel.webp" alt="The Intelligence page on Sources with the Forecast line, Add source, the Sources and Values views and the list of feeds and lookup services with their status"></picture><figcaption><p>Sources</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/polaris-intel-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-intel.webp" alt="The Intelligence page on Sources with the Forecast row, Add source, the Sources and Values views and the list of feeds and lookup services with their status"></picture><figcaption><p>Sources</p></figcaption></figure>
 
-1. **Forecast is part of this deployment** shows when it is. **Open Forecast** takes you there.
-2. **Add source** adds a feed or a service. See [Add a source](add-a-source.md).
+1. **Forecast** shows **Part of this deployment** when it is, with the number of its live indicators. **Open Forecast** takes you there.
+2. **Add source**, beside the filters, adds a feed or a service. See [Add a source](add-a-source.md).
 3. **Sources** and **Values** switch between the sources and the values they hold.
 4. **Kind** and **Status** keep the sources you look for. A **Feed** is read on a schedule and its values are kept here. A **Lookup** is asked when a case needs it.
 5. A source opens with everything about it: what it answers, which cases use it, what it receives, and why it failed when it did.
@@ -63,9 +63,9 @@ The page is live: a status changes as soon as a source answers or fails.
 
 ## See the values
 
-<figure><picture><source srcset="../.gitbook/assets/polaris-intel-local-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-intel-local.webp" alt="The Intelligence page on Values with Add value, Import values, the search box, the Source and Type filters and the menu of a value with Remove"></picture><figcaption><p>Values</p></figcaption></figure>
+<figure><picture><source srcset="../.gitbook/assets/polaris-intel-local-dark.webp" media="(prefers-color-scheme: dark)"><img src="../.gitbook/assets/polaris-intel-local.webp" alt="The Intelligence page on Values with the search box, Import values, Add value, the Source and Type filters and the menu of a value with Remove"></picture><figcaption><p>Values</p></figcaption></figure>
 
-1. **Add value** and **Import values** add to your own list. See [Add your own values](add-an-indicator.md).
+1. **Import values** and **Add value**, beside the filters, add to your own list. See [Add your own values](add-an-indicator.md).
 2. **Find an address, domain, link or hash** finds a value by any part of it. **Source** and **Type** keep the values of one source or one type.
 3. **Counts until** is when the value stops counting. A feed's value with no end of its own counts for the days set on the feed, from when it was last seen there.
 4. **Remove** appears when you select a value of your own list, and removes it after you confirm. To drop a value of a feed, turn the feed off or lower its reliability: the next reading would bring the value back.
